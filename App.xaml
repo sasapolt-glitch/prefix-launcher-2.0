@@ -1,7 +1,6 @@
 <Application x:Class="PrefixLauncher.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             StartupUri="MainWindow.xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <Application.Resources>
     <Color x:Key="AccentColor">#A855F7</Color>
     <Color x:Key="AccentColor2">#6A34A0</Color>
@@ -226,6 +225,29 @@
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="TextBox">
+            <Border x:Name="Bd" CornerRadius="12" Background="#1A1326" BorderBrush="{StaticResource LineBrush}" BorderThickness="1">
+              <ScrollViewer x:Name="PART_ContentHost" Margin="14,0" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+
+    <!-- ===== Поле пароля ===== -->
+    <Style x:Key="GlassPasswordBox" TargetType="PasswordBox">
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+      <Setter Property="CaretBrush" Value="{StaticResource TextBrush}"/>
+      <Setter Property="FontSize" Value="15"/>
+      <Setter Property="Height" Value="42"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="PasswordBox">
             <Border x:Name="Bd" CornerRadius="12" Background="#1A1326" BorderBrush="{StaticResource LineBrush}" BorderThickness="1">
               <ScrollViewer x:Name="PART_ContentHost" Margin="14,0" VerticalAlignment="Center"/>
             </Border>

@@ -24,6 +24,9 @@ public class AppSettings
     public string Loader { get; set; } = "vanilla"; // vanilla | fabric
     public List<Account> Accounts { get; set; } = new();
     public int SelectedAccount { get; set; } = -1;
+    public string Token { get; set; } = "";
+    public string AuthName { get; set; } = "";
+    public string AuthRole { get; set; } = "";
 
     [JsonIgnore]
     public Account? Selected => SelectedAccount >= 0 && SelectedAccount < Accounts.Count ? Accounts[SelectedAccount] : null;

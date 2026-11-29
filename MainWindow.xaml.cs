@@ -19,6 +19,8 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        var s = AppSettings.Current;
+        UserLabel.Text = s.AuthRole == "admin" ? $"{s.AuthName} · админ" : s.AuthName;
         BuildNav();
     }
 
@@ -31,7 +33,7 @@ public partial class MainWindow : Window
             new("👤", "Профиль", () => new ProfilePage(), null),
             new("⚙", "Настройки", () => new SettingsPage(), null),
             new("🎨", "Внешний вид", () => new AppearancePage(), null),
-            new("📰", "Новости", () => new StubPage("Новости"), null),
+            new("📰", "Новости", () => new NewsPage(), null),
             new("🛒", "Магазин", () => new StubPage("Магазин"), null),
             new("🎁", "Подарки", () => new StubPage("Подарки"), null),
             new("🏆", "Достижения", () => new StubPage("Достижения"), null),
@@ -42,6 +44,7 @@ public partial class MainWindow : Window
             new("🔄", "Обновления", () => new StubPage("Обновления"), null),
             new("📁", "Папка с игрой", null, OpenGameFolder),
             new("💬", "Discord", null, () => OpenUrl("https://discord.com")), // вставь свою ссылку-приглашение
+            new("🔑", "Сменить аккаунт", null, Logout),
             new("🚪", "Выход", null, () => Close()),
         };
 
@@ -106,6 +109,15 @@ public partial class MainWindow : Window
         var dir = AppSettings.Current.GameDir;
         Directory.CreateDirectory(dir);
         Process.Start("explorer.exe", dir);
+    }
+
+    static void Logout()
+    {
+        var s = AppSettings.Current;
+        s.Token = ""; s.AuthRole = "";
+        s.Save();
+        Process.Start(new ProcessStartInfo(Environment.ProcessPath!) { UseShellExecute = true });
+        Application.Current.Shutdown();
     }
 
     static void OpenUrl(string url) => Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });

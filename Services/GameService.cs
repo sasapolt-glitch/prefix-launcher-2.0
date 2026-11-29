@@ -22,6 +22,7 @@ public static class GameService
         return CachedVersions;
     }
 
+    // Установка Fabric напрямую через meta.fabricmc.net (без отдельного пакета)
     static async Task<string> InstallFabricAsync(string mc)
     {
         using var http = new HttpClient();
