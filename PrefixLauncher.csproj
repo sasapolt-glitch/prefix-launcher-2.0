@@ -11,6 +11,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Using Include="System.Net.Http" />
+    <Using Include="System.IO" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="CmlLib.Core" Version="4.*" />
