@@ -12,6 +12,5 @@
   <ItemGroup>
     <PackageReference Include="CmlLib.Core" Version="4.*" />
     <PackageReference Include="CmlLib.Core.Auth.Microsoft" Version="3.*" />
-    <PackageReference Include="CmlLib.Core.Installer.FabricMC" Version="*" />
   </ItemGroup>
 </Project>
