@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using PrefixLauncher.Services;
@@ -6,11 +7,11 @@ namespace PrefixLauncher.Pages;
 
 public partial class NewsPage : UserControl
 {
-    public Visibility AdminVisibility => AppSettings.Current.AuthRole == "admin" ? Visibility.Visible : Visibility.Collapsed;
+    string _url = "";
+    int _req;
 
     public NewsPage()
     {
-        DataContext = this;
         InitializeComponent();
         Loaded += async (_, _) => await Load();
     }
@@ -20,30 +21,29 @@ public partial class NewsPage : UserControl
         Info.Text = "Загрузка...";
         try
         {
-            var news = await ApiService.NewsAsync();
-            List.ItemsSource = news;
-            Info.Text = news.Count == 0 ? "Пока новостей нет" : "";
+            var list = await MinecraftNews.LoadAsync();
+            List.ItemsSource = list;
+            Info.Text = list.Count == 0 ? "Ничего не найдено" : "Список изменений на английском, как его публикует Mojang";
+            if (list.Count > 0) List.SelectedIndex = 0;
         }
-        catch (Exception ex) { Info.Text = ex.Message; }
+        catch (Exception ex) { Info.Text = "Нет связи с сервером Mojang: " + ex.Message; }
     }
 
-    async void Publish_Click(object sender, RoutedEventArgs e)
+    async void List_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        var title = TitleBox.Text.Trim(); var text = BodyBox.Text.Trim();
-        if (title.Length == 0 || text.Length == 0) { Info.Text = "Заполни заголовок и текст"; return; }
-        try
-        {
-            await ApiService.PostNewsAsync(title, text);
-            TitleBox.Text = ""; BodyBox.Text = "";
-            await Load();
-        }
-        catch (Exception ex) { Info.Text = ex.Message; }
+        if (List.SelectedItem is not NewsEntry item) return;
+        DetailTitle.Text = item.Title;
+        Body.Text = "Загрузка...";
+        _url = item.Url;
+        var id = ++_req;
+        var text = await MinecraftNews.LoadBodyAsync(item);
+        if (id != _req) return;
+        Body.Text = text;
     }
 
-    async void Delete_Click(object sender, RoutedEventArgs e)
+    void Open_Click(object sender, RoutedEventArgs e)
     {
-        if (((FrameworkElement)sender).DataContext is not NewsItem item) return;
-        try { await ApiService.DeleteNewsAsync(item.Id); await Load(); }
-        catch (Exception ex) { Info.Text = ex.Message; }
+        if (string.IsNullOrEmpty(_url)) return;
+        Process.Start(new ProcessStartInfo(_url) { UseShellExecute = true });
     }
 }

@@ -39,6 +39,9 @@ public static class GameService
 
     public static async Task<Process> LaunchAsync(string mcVersion, string loader, MSession session, Action<string, double> report)
     {
+        var note = await BuiltinMods.PrepareAsync(mcVersion, loader);
+        if (note != null) report(note, 0);
+
         var versionName = mcVersion;
         if (loader == "fabric")
         {

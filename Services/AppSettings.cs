@@ -27,6 +27,8 @@ public class AppSettings
     public string Token { get; set; } = "";
     public string AuthName { get; set; } = "";
     public string AuthRole { get; set; } = "";
+    public bool SkinSlim { get; set; } = false;
+    public bool VisualsEnabled { get; set; } = true;
 
     [JsonIgnore]
     public Account? Selected => SelectedAccount >= 0 && SelectedAccount < Accounts.Count ? Accounts[SelectedAccount] : null;

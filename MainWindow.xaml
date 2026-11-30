@@ -42,34 +42,26 @@
         </Canvas>
 
         <Grid>
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="300"/>
-            <ColumnDefinition Width="*"/>
-          </Grid.ColumnDefinitions>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="68"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="112"/>
+          </Grid.RowDefinitions>
 
-          <!-- Левая панель -->
-          <Grid Margin="22,18,6,18">
-            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-            <TextBlock Text="PREFIX" FontSize="26" FontWeight="Bold" Margin="6,0,0,16" Foreground="{StaticResource AccentGradient}"/>
-            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Hidden">
-              <StackPanel x:Name="Nav" Margin="0,0,14,0"/>
-            </ScrollViewer>
+          <!-- Верхняя панель: логотип слева, кнопки и выход справа -->
+          <Grid Background="Transparent" MouseLeftButtonDown="Drag">
+            <TextBlock x:Name="Logo" Text="PREFIX" FontSize="26" FontWeight="Bold" Margin="28,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Left"
+                       Foreground="{StaticResource AccentGradient}" Cursor="Hand" MouseLeftButtonUp="Logo_Click"/>
+            <StackPanel x:Name="TopNav" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,20,0"/>
           </Grid>
 
-          <!-- Правая часть -->
-          <Grid Grid.Column="1">
-            <Grid.RowDefinitions><RowDefinition Height="48"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-            <Grid Background="Transparent" MouseLeftButtonDown="Drag">
-              <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,16,0" VerticalAlignment="Top">
-                <TextBlock x:Name="UserLabel" Style="{StaticResource Muted}" FontSize="13" VerticalAlignment="Center" Margin="0,0,14,0"/>
-                <Button Content="—" Width="34" Height="30" Margin="0,0,6,0" Style="{StaticResource GhostButton}" Padding="0" Click="Min_Click"/>
-                <Button Content="✕" Width="34" Height="30" Style="{StaticResource GhostButton}" Padding="0" Click="Close_Click"/>
-              </StackPanel>
-            </Grid>
-            <ContentControl x:Name="Host" Grid.Row="1" Margin="6,0,0,0" Focusable="False" RenderTransformOrigin="0.5,0.5">
-              <ContentControl.RenderTransform><TranslateTransform x:Name="HostShift"/></ContentControl.RenderTransform>
-            </ContentControl>
-          </Grid>
+          <!-- Содержимое -->
+          <ContentControl x:Name="Host" Grid.Row="1" Margin="28,0,28,0" Focusable="False" RenderTransformOrigin="0.5,0.5">
+            <ContentControl.RenderTransform><TranslateTransform x:Name="HostShift"/></ContentControl.RenderTransform>
+          </ContentControl>
+
+          <!-- Нижняя панель: важные кнопки по центру, "Играть" посередине -->
+          <StackPanel x:Name="Dock" Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center"/>
         </Grid>
       </Grid>
     </Border>

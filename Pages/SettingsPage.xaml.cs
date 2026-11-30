@@ -11,6 +11,8 @@ public partial class SettingsPage : UserControl
         InitializeComponent();
         RamSlider.Value = AppSettings.Current.RamMb;
         DirBox.Text = AppSettings.Current.GameDir;
+        VisualsBox.ItemsSource = new[] { "Включён", "Выключен" };
+        VisualsBox.SelectedIndex = AppSettings.Current.VisualsEnabled ? 0 : 1;
         Ram_Changed(null!, null!);
     }
 
@@ -28,6 +30,7 @@ public partial class SettingsPage : UserControl
             s.GameDir = DirBox.Text.Trim();
             GameService.CachedVersions = null;
         }
+        s.VisualsEnabled = VisualsBox.SelectedIndex == 0;
         s.Save();
         Info.Text = "Сохранено ✓";
     }

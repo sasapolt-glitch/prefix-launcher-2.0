@@ -1,4 +1,3 @@
-using System.Windows;
 using System.Windows.Controls;
 using PrefixLauncher.Services;
 
@@ -6,56 +5,64 @@ namespace PrefixLauncher.Pages;
 
 public partial class PlayPage : UserControl
 {
+    bool _loading = true;
+
     public PlayPage()
     {
         InitializeComponent();
-        Loaded += async (_, _) => await Init();
+        Loaded += async (_, _) =>
+        {
+            LaunchController.Changed += Refresh;
+            Refresh();
+            await Init();
+        };
+        Unloaded += (_, _) => LaunchController.Changed -= Refresh;
+    }
+
+    void Refresh()
+    {
+        Status.Text = LaunchController.Status;
+        Bar.Value = LaunchController.Progress;
     }
 
     async Task Init()
     {
         var s = AppSettings.Current;
+        _loading = true;
         LoaderBox.ItemsSource = new[] { "Vanilla", "Fabric" };
         LoaderBox.SelectedItem = s.Loader == "fabric" ? "Fabric" : "Vanilla";
 
         var acc = s.Selected;
-        AccLabel.Text = acc == null ? "Аккаунт не выбран — добавь его во вкладке «Профиль»" : $"{acc.Name} • {acc.Label}";
+        AccLabel.Text = acc == null
+            ? "Аккаунт не выбран — добавь его в «Профиль» (вверху справа)"
+            : $"{acc.Name} • {acc.Label}";
 
         try
         {
-            Status.Text = "Загрузка списка версий...";
+            if (string.IsNullOrEmpty(LaunchController.Status)) Status.Text = "Загрузка списка версий...";
             var v = await GameService.GetVersionsAsync();
             VersionBox.ItemsSource = v;
             VersionBox.SelectedItem = v.Contains(s.LastVersion) ? s.LastVersion : v.FirstOrDefault();
-            Status.Text = "";
+            if (!LaunchController.Running && Status.Text.StartsWith("Загрузка списка")) Status.Text = "";
         }
         catch (Exception ex) { Status.Text = "Не удалось получить версии (нет сети?): " + ex.Message; }
+
+        if (VersionBox.SelectedItem is string sel) s.LastVersion = sel;
+        s.Save();
+        _loading = false;
     }
 
-    async void Play_Click(object sender, RoutedEventArgs e)
+    void Version_Changed(object sender, SelectionChangedEventArgs e)
     {
-        var s = AppSettings.Current;
-        var acc = s.Selected;
-        if (acc == null) { Status.Text = "Сначала добавь аккаунт во вкладке «Профиль»"; return; }
-        if (VersionBox.SelectedItem is not string ver) { Status.Text = "Выбери версию игры"; return; }
+        if (_loading || VersionBox.SelectedItem is not string v) return;
+        AppSettings.Current.LastVersion = v;
+        AppSettings.Current.Save();
+    }
 
-        var loader = (string?)LoaderBox.SelectedItem == "Fabric" ? "fabric" : "vanilla";
-        s.LastVersion = ver; s.Loader = loader; s.Save();
-
-        PlayBtn.IsEnabled = false;
-        try
-        {
-            Status.Text = "Вход в аккаунт...";
-            var session = await AuthService.GetSessionAsync(acc);
-            var proc = await GameService.LaunchAsync(ver, loader, session,
-                (text, pct) => Dispatcher.Invoke(() => { Status.Text = text; Bar.Value = pct; }));
-            Status.Text = "Игра запущена";
-            Bar.Value = 100;
-            await Task.Run(() => proc.WaitForExit());
-            Status.Text = "Игра закрыта";
-            Bar.Value = 0;
-        }
-        catch (Exception ex) { Status.Text = "Ошибка: " + ex.Message; }
-        finally { PlayBtn.IsEnabled = true; }
+    void Loader_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loading || LoaderBox.SelectedItem is not string l) return;
+        AppSettings.Current.Loader = l == "Fabric" ? "fabric" : "vanilla";
+        AppSettings.Current.Save();
     }
 }
