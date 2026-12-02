@@ -1,18 +1,22 @@
 package com.prefix.visuals;
 
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.entity.Entity;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.math.Vec3d;
 
 import java.util.concurrent.ThreadLocalRandom;
 
-/** Красивые частицы вокруг игрока и следы при ходьбе (только на клиенте). */
+/** Красивые частицы вокруг игрока, следы при ходьбе и эффект при ударе (только на клиенте). */
 final class Ambient {
+    private static boolean wasAttack;
+
     private Ambient() {}
 
     static void tick(MinecraftClient mc) {
-        if (mc.world == null || mc.player == null || mc.isPaused()) return;
+        if (mc.world == null || mc.player == null || mc.isPaused() || !Config.enabled) return;
         ThreadLocalRandom r = ThreadLocalRandom.current();
 
         if (Config.ambient) {
@@ -38,5 +42,18 @@ final class Ambient {
                 mc.world.addParticle(ParticleTypes.END_ROD, mc.player.getX(), mc.player.getY() + 0.1, mc.player.getZ(), 0, 0.01, 0);
             }
         }
+
+        boolean attack = mc.options.attackKey.isPressed();
+        if (Config.hit && attack && !wasAttack && mc.currentScreen == null && mc.crosshairTarget instanceof EntityHitResult hit) {
+            Entity e = hit.getEntity();
+            for (int i = 0; i < 14; i++) {
+                mc.world.addParticle(ParticleTypes.WITCH,
+                        e.getX() + (r.nextDouble() - 0.5) * e.getWidth(),
+                        e.getY() + e.getHeight() * (0.3 + r.nextDouble() * 0.6),
+                        e.getZ() + (r.nextDouble() - 0.5) * e.getWidth(),
+                        (r.nextDouble() - 0.5) * 0.2, r.nextDouble() * 0.15, (r.nextDouble() - 0.5) * 0.2);
+            }
+        }
+        wasAttack = attack;
     }
 }

@@ -1,6 +1,4 @@
 using System.Diagnostics;
-using System.Net.Http.Json;
-using System.Text.Json;
 using CmlLib.Core;
 using CmlLib.Core.Auth;
 using CmlLib.Core.ProcessBuilder;
@@ -22,23 +20,16 @@ public static class GameService
         return CachedVersions;
     }
 
-    // Установка Fabric напрямую через meta.fabricmc.net (без отдельного пакета)
-    static async Task<string> InstallFabricAsync(string mc)
+    // Ванильная игра нужна и Java тоже: Forge/NeoForge ставятся её же Java
+    static async Task EnsureVanillaAsync(string mc)
     {
-        using var http = new HttpClient();
-        var loaders = await http.GetFromJsonAsync<JsonElement>($"https://meta.fabricmc.net/v2/versions/loader/{mc}");
-        if (loaders.GetArrayLength() == 0) throw new Exception($"Fabric не поддерживает версию {mc}");
-        var loader = loaders[0].GetProperty("loader").GetProperty("version").GetString();
-        var json = await http.GetStringAsync($"https://meta.fabricmc.net/v2/versions/loader/{mc}/{loader}/profile/json");
-        var id = JsonDocument.Parse(json).RootElement.GetProperty("id").GetString()!;
-        var dir = Path.Combine(AppSettings.Current.GameDir, "versions", id);
-        Directory.CreateDirectory(dir);
-        await File.WriteAllTextAsync(Path.Combine(dir, id + ".json"), json);
-        return id;
+        var l = new MinecraftLauncher(GamePath());
+        await l.InstallAndBuildProcessAsync(mc, new MLaunchOption { Session = MSession.CreateOfflineSession("Installer") });
     }
 
     public static async Task<Process> LaunchAsync(string mcVersion, string loader, MSession session, Action<string, double> report)
     {
+        // моды профиля + встроенные Prefix Visuals + текстуры
         var note = await BuiltinMods.PrepareAsync(mcVersion, loader);
         if (note != null) report(note, 0);
 
@@ -46,7 +37,25 @@ public static class GameService
         if (loader == "fabric")
         {
             report("Установка Fabric...", 0);
-            versionName = await InstallFabricAsync(mcVersion);
+            versionName = await Loaders.FabricAsync(mcVersion);
+        }
+        else if (loader == "quilt")
+        {
+            report("Установка Quilt...", 0);
+            versionName = await Loaders.QuiltAsync(mcVersion);
+        }
+        else if (loader == "forge" || loader == "neoforge")
+        {
+            var known = Loaders.CachedName(loader, mcVersion);
+            if (known != null) versionName = known;
+            else
+            {
+                report("Подготовка игры...", 0);
+                await EnsureVanillaAsync(mcVersion);
+                versionName = loader == "forge"
+                    ? await Loaders.ForgeAsync(mcVersion, t => report(t, 0))
+                    : await Loaders.NeoForgeAsync(mcVersion, t => report(t, 0));
+            }
         }
 
         var launcher = new MinecraftLauncher(GamePath());

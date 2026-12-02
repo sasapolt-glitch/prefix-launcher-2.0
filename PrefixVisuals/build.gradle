@@ -16,6 +16,14 @@ dependencies {
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 }
 
+processResources {
+    inputs.property "minecraft_version", project.minecraft_version
+    filteringCharset "UTF-8"
+    filesMatching("fabric.mod.json") {
+        expand "minecraft_version": project.minecraft_version
+    }
+}
+
 tasks.withType(JavaCompile).configureEach {
     it.options.release = 21
     it.options.encoding = 'UTF-8'

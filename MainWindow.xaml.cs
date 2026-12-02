@@ -4,6 +4,8 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Media.Effects;
+using System.Windows.Media.Imaging;
 using PrefixLauncher.Pages;
 using PrefixLauncher.Services;
 
@@ -22,7 +24,8 @@ public partial class MainWindow : Window
         InitializeComponent();
         BuildNav();
         LaunchController.Changed += OnLaunchChanged;
-        Closed += (_, _) => LaunchController.Changed -= OnLaunchChanged;
+        Notifier.Shown += ShowToast;
+        Closed += (_, _) => { LaunchController.Changed -= OnLaunchChanged; Notifier.Shown -= ShowToast; };
         _ = Navigate(new PlayPage());
     }
 
@@ -126,6 +129,66 @@ public partial class MainWindow : Window
     void OnLaunchChanged()
     {
         if (_playBtn != null) _playBtn.IsEnabled = !LaunchController.Running;
+    }
+
+    async void ShowToast(string title, string text, string? iconUrl)
+    {
+        var iconBox = new Border
+        {
+            Width = 44, Height = 44, CornerRadius = new CornerRadius(10), ClipToBounds = true,
+            Background = new SolidColorBrush(Color.FromRgb(0x1F, 0x18, 0x30)), Margin = new Thickness(0, 0, 12, 0)
+        };
+        void Fallback() => iconBox.Child = new TextBlock
+        {
+            Text = "🧩", FontFamily = new FontFamily("Segoe UI Emoji"), FontSize = 22,
+            HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center
+        };
+
+        if (string.IsNullOrEmpty(iconUrl)) Fallback();
+        else
+        {
+            try
+            {
+                var bi = new BitmapImage();
+                bi.BeginInit();
+                bi.UriSource = new Uri(iconUrl);
+                bi.DownloadFailed += (_, _) => Fallback();
+                bi.DecodeFailed += (_, _) => Fallback();
+                bi.EndInit();
+                iconBox.Child = new Image { Source = bi, Stretch = Stretch.UniformToFill };
+            }
+            catch { Fallback(); }
+        }
+
+        var stack = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+        stack.Children.Add(new TextBlock { Text = title, FontWeight = FontWeights.SemiBold, FontSize = 14, Foreground = (Brush)FindResource("TextBrush") });
+        stack.Children.Add(new TextBlock
+        {
+            Text = text, FontSize = 12, Foreground = (Brush)FindResource("MutedBrush"),
+            TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 290
+        });
+        var row = new StackPanel { Orientation = Orientation.Horizontal };
+        row.Children.Add(iconBox);
+        row.Children.Add(stack);
+
+        var card = new Border
+        {
+            CornerRadius = new CornerRadius(14), Background = (Brush)FindResource("CardBrush"),
+            BorderThickness = new Thickness(1), Padding = new Thickness(12), Margin = new Thickness(0, 0, 0, 10),
+            MinWidth = 300, Child = row, Opacity = 0, RenderTransform = new TranslateTransform(60, 0),
+            Effect = new DropShadowEffect { BlurRadius = 16, ShadowDepth = 0, Opacity = 0.6 }
+        };
+        card.SetResourceReference(Border.BorderBrushProperty, "AccentBrush");
+        Toasts.Children.Add(card);
+
+        card.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(250)));
+        ((TranslateTransform)card.RenderTransform).BeginAnimation(TranslateTransform.XProperty,
+            new DoubleAnimation(60, 0, TimeSpan.FromMilliseconds(350)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+
+        await Task.Delay(4500);
+        var fade = new DoubleAnimation(0, TimeSpan.FromMilliseconds(300));
+        fade.Completed += (_, _) => Toasts.Children.Remove(card);
+        card.BeginAnimation(OpacityProperty, fade);
     }
 
     async Task Navigate(UserControl page)

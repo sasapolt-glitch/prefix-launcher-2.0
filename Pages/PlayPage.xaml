@@ -12,6 +12,10 @@
         <ComboBox x:Name="VersionBox" Style="{StaticResource GlassCombo}" SelectionChanged="Version_Changed"/>
         <ComboBox x:Name="LoaderBox" Grid.Column="2" Style="{StaticResource GlassCombo}" SelectionChanged="Loader_Changed"/>
       </Grid>
+      <StackPanel x:Name="PackRow" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,14,0,0" Visibility="Collapsed">
+        <TextBlock x:Name="PackLabel" Style="{StaticResource Muted}" VerticalAlignment="Center"/>
+        <Button Content="Выйти из сборки" Style="{StaticResource GhostButton}" Height="30" Padding="12,0" FontSize="12" Margin="12,0,0,0" Click="LeavePack_Click"/>
+      </StackPanel>
       <ProgressBar x:Name="Bar" Style="{StaticResource GlassProgress}" Margin="0,26,0,8"/>
       <TextBlock x:Name="Status" Style="{StaticResource Muted}" HorizontalAlignment="Center" TextAlignment="Center"/>
     </StackPanel>

@@ -7,17 +7,38 @@ namespace PrefixLauncher.Services;
 public class ModHit : INotifyPropertyChanged
 {
     [JsonPropertyName("project_id")] public string ProjectId { get; set; } = "";
+    [JsonPropertyName("slug")] public string Slug { get; set; } = "";
     [JsonPropertyName("title")] public string Title { get; set; } = "";
     [JsonPropertyName("description")] public string Description { get; set; } = "";
     [JsonPropertyName("icon_url")] public string? IconUrl { get; set; }
     [JsonPropertyName("downloads")] public long Downloads { get; set; }
     [JsonPropertyName("author")] public string Author { get; set; } = "";
 
-    string _btn = "Скачать";
-    [JsonIgnore] public string ButtonText { get => _btn; set { _btn = value; PropertyChanged?.Invoke(this, new(nameof(ButtonText))); } }
+    bool _installed, _busy;
+    [JsonIgnore] public bool IsPack { get; set; }
+    [JsonIgnore] public string InstalledPath { get; set; } = "";
+
+    [JsonIgnore]
+    public bool IsInstalled
+    {
+        get => _installed;
+        set { _installed = value; Raise(nameof(IsInstalled)); Raise(nameof(ButtonText)); Raise(nameof(CanDownload)); }
+    }
+
+    [JsonIgnore]
+    public bool Busy
+    {
+        get => _busy;
+        set { _busy = value; Raise(nameof(Busy)); Raise(nameof(ButtonText)); Raise(nameof(CanDownload)); }
+    }
+
+    [JsonIgnore] public bool CanDownload => !_busy && !_installed;
+    [JsonIgnore] public string ButtonText => _busy ? "Загрузка..." : _installed ? (IsPack ? "Установлена ✓" : "Установлен ✓") : "Скачать";
     [JsonIgnore] public string DownloadsText => Downloads >= 1_000_000 ? $"{Downloads / 1_000_000.0:0.#} млн загрузок"
         : Downloads >= 1_000 ? $"{Downloads / 1_000.0:0.#} тыс. загрузок" : $"{Downloads} загрузок";
+
     public event PropertyChangedEventHandler? PropertyChanged;
+    void Raise(string name) => PropertyChanged?.Invoke(this, new(name));
 }
 
 class SearchResponse { [JsonPropertyName("hits")] public List<ModHit> Hits { get; set; } = new(); }
@@ -42,6 +63,7 @@ public static class Modrinth
 {
     const string Api = "https://api.modrinth.com/v2";
     static readonly HttpClient Http = CreateClient();
+    public static HttpClient Client => Http;
 
     static HttpClient CreateClient()
     {
@@ -50,22 +72,32 @@ public static class Modrinth
         return c;
     }
 
-    public static async Task<List<ModHit>> SearchAsync(string query, string mcVersion, string loader = "fabric")
+    /// Quilt умеет запускать большинство Fabric-модов, поэтому для него ищем оба тега.
+    public static string[] LoaderTags(string loader) => loader == "quilt" ? new[] { "quilt", "fabric" } : new[] { loader };
+
+    public static async Task<List<ModHit>> SearchAsync(string query, string mcVersion, string loader, bool packs)
     {
-        var facets = $"[[\"project_type:mod\"],[\"versions:{mcVersion}\"],[\"categories:{loader}\"]]";
+        string facets;
+        if (packs) facets = "[[\"project_type:modpack\"]]";
+        else
+        {
+            var cats = string.Join(",", LoaderTags(loader).Select(l => $"\"categories:{l}\""));
+            facets = $"[[\"project_type:mod\"],[\"versions:{mcVersion}\"],[{cats}]]";
+        }
         var index = string.IsNullOrWhiteSpace(query) ? "downloads" : "relevance";
         var url = $"{Api}/search?query={Uri.EscapeDataString(query ?? "")}&facets={Uri.EscapeDataString(facets)}&limit=30&index={index}";
         var res = await Http.GetFromJsonAsync<SearchResponse>(url);
         return res?.Hits ?? new();
     }
 
-    /// Скачивает мод и его обязательные зависимости (например, Fabric API) в папку mods.
+    /// Скачивает мод и его обязательные зависимости. done — проекты, которые уже стоят или уже обработаны.
     public static async Task InstallAsync(string projectId, string mcVersion, string loader, string modsDir, HashSet<string>? done = null, int depth = 0)
     {
         done ??= new();
         if (!done.Add(projectId) || depth > 3) return;
 
-        var url = $"{Api}/project/{projectId}/version?game_versions={Uri.EscapeDataString($"[\"{mcVersion}\"]")}&loaders={Uri.EscapeDataString($"[\"{loader}\"]")}";
+        var loaders = "[" + string.Join(",", LoaderTags(loader).Select(l => $"\"{l}\"")) + "]";
+        var url = $"{Api}/project/{projectId}/version?game_versions={Uri.EscapeDataString($"[\"{mcVersion}\"]")}&loaders={Uri.EscapeDataString(loaders)}";
         var versions = await Http.GetFromJsonAsync<List<ModVersion>>(url);
         var v = versions?.FirstOrDefault() ?? throw new Exception($"Нет версии мода для {mcVersion}");
         var file = v.Files.FirstOrDefault(f => f.Primary) ?? v.Files.FirstOrDefault() ?? throw new Exception("У мода нет файлов");
