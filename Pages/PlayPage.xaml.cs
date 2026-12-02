@@ -29,6 +29,16 @@ public partial class PlayPage : UserControl
     {
         Status.Text = LaunchController.Status;
         Bar.Value = LaunchController.Progress;
+
+        var key = AppSettings.Current.Loader;
+        var label = LoaderList.FirstOrDefault(l => l.Key == key).Label;
+        if (label != null && !Equals(LoaderBox.SelectedItem, label) && LoaderBox.ItemsSource != null)
+        {
+            var was = _loading;
+            _loading = true;
+            LoaderBox.SelectedItem = label;
+            _loading = was;
+        }
     }
 
     void UpdatePackRow()

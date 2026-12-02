@@ -8,6 +8,7 @@ namespace PrefixLauncher.Services;
 public static class GameService
 {
     public static List<string>? CachedVersions;
+    public static string? LastNote;
 
     public static MinecraftPath GamePath() => new(AppSettings.Current.GameDir);
 
@@ -29,9 +30,18 @@ public static class GameService
 
     public static async Task<Process> LaunchAsync(string mcVersion, string loader, MSession session, Action<string, double> report)
     {
+        var cfg = AppSettings.Current;
+        // Меню визуалов (RShift) — это Fabric-мод. На Vanilla он не грузится, поэтому переключаемся на Fabric сами
+        if (cfg.VisualsEnabled && loader == "vanilla" && BuiltinMods.Has(mcVersion, "fabric"))
+        {
+            loader = "fabric";
+            cfg.Loader = "fabric"; // ModStore считает папку модов по cfg.Loader
+            cfg.Save();
+        }
+
         // моды профиля + встроенные Prefix Visuals + текстуры
-        var note = await BuiltinMods.PrepareAsync(mcVersion, loader);
-        if (note != null) report(note, 0);
+        LastNote = await BuiltinMods.PrepareAsync(mcVersion, loader);
+        if (LastNote != null) report(LastNote, 0);
 
         var versionName = mcVersion;
         if (loader == "fabric")

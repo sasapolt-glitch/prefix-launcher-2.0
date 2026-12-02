@@ -7,6 +7,16 @@ public static class BuiltinMods
 {
     const string FabricApiProject = "P7dR8mSH";
 
+    public static string? Find(string mc, string loader)
+    {
+        var dir = Path.Combine(AppContext.BaseDirectory, "builtin");
+        return Directory.Exists(dir)
+            ? Directory.GetFiles(dir, $"prefix-visuals-{mc}-{loader}-*.jar").FirstOrDefault()
+            : null;
+    }
+
+    public static bool Has(string mc, string loader) => Find(mc, loader) != null;
+
     public static async Task<string?> PrepareAsync(string mc, string loader)
     {
         var s = AppSettings.Current;
@@ -14,25 +24,26 @@ public static class BuiltinMods
         try
         {
             string? src = null;
-            if (s.VisualsEnabled)
-            {
-                var dir = Path.Combine(AppContext.BaseDirectory, "builtin");
-                if (Directory.Exists(dir))
-                    src = Directory.GetFiles(dir, $"prefix-visuals-{mc}-{loader}-*.jar").FirstOrDefault();
-            }
+            if (s.VisualsEnabled) src = Find(mc, loader);
 
             var store = ModStore.StoreDir;
             Directory.CreateDirectory(store);
 
             // Fabric API нужен моду; если он уже есть (например, в сборке), второй раз не ставим
+            // Если скачать не вышло, мод всё равно кладём: без Fabric API игра сама напишет, чего не хватает
             if (src != null && loader == "fabric" && Directory.GetFiles(store, "fabric-api*.jar").Length == 0)
-                await Modrinth.InstallAsync(FabricApiProject, mc, "fabric", store);
+            {
+                try { await Modrinth.InstallAsync(FabricApiProject, mc, "fabric", store); }
+                catch (Exception ex) { notes.Add("Не удалось скачать Fabric API (нужен для меню): " + ex.Message); }
+            }
 
             ModStore.Activate();
 
             if (src != null) File.Copy(src, Path.Combine(ModStore.ModsDir, "prefix-visuals.jar"), true);
             else if (s.VisualsEnabled && loader != "vanilla")
-                notes.Add($"Мода Prefix Visuals для {mc} ({loader}) пока нет — подключены только текстуры");
+                notes.Add(loader == "fabric"
+                    ? $"Меню визуалов (RShift) есть только для Minecraft 1.21.1, 1.21.4 и 1.21.5, для {mc} подключены только текстуры"
+                    : $"Мода Prefix Visuals для {mc} ({loader}) нет — подключены только текстуры");
         }
         catch (Exception ex) { notes.Add("Prefix Visuals: " + ex.Message); }
 

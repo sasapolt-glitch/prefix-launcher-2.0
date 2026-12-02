@@ -31,7 +31,7 @@ public static class LaunchController
         {
             var session = await AuthService.GetSessionAsync(acc);
             var proc = await GameService.LaunchAsync(s.LastVersion, s.Loader, session, (text, pct) => Set(text, pct));
-            Set("Игра запущена", 100);
+            Set(GameService.LastNote == null ? "Игра запущена" : "Игра запущена. " + GameService.LastNote, 100);
             await Task.Run(() => proc.WaitForExit());
             Set("Игра закрыта", 0);
         }
