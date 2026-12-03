@@ -61,8 +61,16 @@ jobs:
           merge-multiple: true
           path: builtin
 
+      - name: Get version from tag
+        id: ver
+        shell: pwsh
+        run: |
+          $v = "1.0.0"
+          if ("${{ github.ref }}" -like "refs/tags/v*") { $v = "${{ github.ref_name }}".TrimStart("v") }
+          "version=$v" >> $env:GITHUB_OUTPUT
+
       - name: Publish launcher
-        run: dotnet publish PrefixLauncher.csproj -c Release -r win-x64 --self-contained true -o publish
+        run: dotnet publish PrefixLauncher.csproj -c Release -r win-x64 --self-contained true -p:Version=${{ steps.ver.outputs.version }} -o publish
 
       - name: Add built-in mods
         shell: pwsh
@@ -76,7 +84,7 @@ jobs:
         run: choco install innosetup -y
 
       - name: Build installer
-        run: '& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss'
+        run: '& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DAppVer=${{ steps.ver.outputs.version }} installer.iss'
 
       - name: Make portable zip
         shell: pwsh
