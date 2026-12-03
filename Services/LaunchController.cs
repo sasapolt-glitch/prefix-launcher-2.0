@@ -17,7 +17,7 @@ public static class LaunchController
         Application.Current?.Dispatcher.Invoke(() => Changed?.Invoke());
     }
 
-    public static async Task PlayAsync()
+    public static async Task PlayAsync(string? server = null)
     {
         if (Running) return;
         var s = AppSettings.Current;
@@ -30,7 +30,7 @@ public static class LaunchController
         try
         {
             var session = await AuthService.GetSessionAsync(acc);
-            var proc = await GameService.LaunchAsync(s.LastVersion, s.Loader, session, (text, pct) => Set(text, pct));
+            var proc = await GameService.LaunchAsync(s.LastVersion, s.Loader, session, (text, pct) => Set(text, pct), server);
             Set(GameService.LastNote == null ? "Игра запущена" : "Игра запущена. " + GameService.LastNote, 100);
             await Task.Run(() => proc.WaitForExit());
             Set("Игра закрыта", 0);

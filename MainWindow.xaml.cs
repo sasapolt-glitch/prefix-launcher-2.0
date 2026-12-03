@@ -27,6 +27,7 @@ public partial class MainWindow : Window
         Notifier.Shown += ShowToast;
         Closed += (_, _) => { LaunchController.Changed -= OnLaunchChanged; Notifier.Shown -= ShowToast; };
         _ = Navigate(new PlayPage());
+        Loaded += async (_, _) => { await Task.Delay(2000); await Updater.CheckAndPromptAsync(this); };
     }
 
     void BuildNav()

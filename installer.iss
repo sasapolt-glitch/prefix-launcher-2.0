@@ -1,6 +1,10 @@
+#ifndef AppVer
+  #define AppVer "1.0.0"
+#endif
+
 [Setup]
 AppName=Prefix Launcher
-AppVersion=1.0.0
+AppVersion={#AppVer}
 SetupIconFile=Assets\PrefixIcon.ico
 DefaultDirName={autopf}\Prefix Launcher
 DefaultGroupName=Prefix Launcher
@@ -25,4 +29,4 @@ Name: "{autoprograms}\Prefix Launcher"; Filename: "{app}\PrefixLauncher.exe"
 Name: "{autodesktop}\Prefix Launcher"; Filename: "{app}\PrefixLauncher.exe"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\PrefixLauncher.exe"; Description: "Запустить Prefix Launcher"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\PrefixLauncher.exe"; Description: "Запустить Prefix Launcher"; Flags: nowait postinstall

@@ -31,6 +31,7 @@ public class AppSettings
     public bool VisualsEnabled { get; set; } = true;
     public bool OptimizeGame { get; set; } = true;
     public string ActivePack { get; set; } = "";
+    public List<ServerEntry> Servers { get; set; } = new();
     public Dictionary<string, string> LoaderVersions { get; set; } = new();
 
     [JsonIgnore]

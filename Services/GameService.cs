@@ -28,7 +28,7 @@ public static class GameService
         await l.InstallAndBuildProcessAsync(mc, new MLaunchOption { Session = MSession.CreateOfflineSession("Installer") });
     }
 
-    public static async Task<Process> LaunchAsync(string mcVersion, string loader, MSession session, Action<string, double> report)
+    public static async Task<Process> LaunchAsync(string mcVersion, string loader, MSession session, Action<string, double> report, string? server = null)
     {
         var cfg = AppSettings.Current;
         // Меню визуалов (RShift) — это Fabric-мод. На Vanilla он не грузится, поэтому переключаемся на Fabric сами
@@ -74,6 +74,12 @@ public static class GameService
 
         var option = new MLaunchOption { Session = session };
         Optimizer.Apply(option);
+        if (!string.IsNullOrWhiteSpace(server))
+        {
+            var (host, port) = ServerPinger.Split(server);
+            option.ServerIp = host;
+            option.ServerPort = port;
+        }
 
         var process = await launcher.InstallAndBuildProcessAsync(versionName, option);
         process.Start();

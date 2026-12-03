@@ -1,5 +1,7 @@
+using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using PrefixLauncher.Services;
 
 namespace PrefixLauncher.Pages;
@@ -12,6 +14,7 @@ public partial class PlayPage : UserControl
     };
 
     bool _loading = true;
+    readonly ObservableCollection<ServerVm> _servers = new();
 
     public PlayPage()
     {
@@ -20,6 +23,7 @@ public partial class PlayPage : UserControl
         {
             LaunchController.Changed += Refresh;
             Refresh();
+            LoadServers();
             await Init();
         };
         Unloaded += (_, _) => LaunchController.Changed -= Refresh;
@@ -100,6 +104,77 @@ public partial class PlayPage : UserControl
         AppSettings.Current.Loader = LoaderList.First(l => l.Label == label).Key;
         AppSettings.Current.Save();
         LeaveToManual();
+    }
+
+    // ---------- серверы ----------
+
+    void LoadServers()
+    {
+        _servers.Clear();
+        foreach (var e in AppSettings.Current.Servers) _servers.Add(new ServerVm(e));
+        ServerList.ItemsSource = _servers;
+        ServersHint.Visibility = _servers.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        _ = PingAll();
+    }
+
+    async Task PingAll()
+    {
+        await Task.WhenAll(_servers.ToList().Select(PingOne));
+    }
+
+    static async Task PingOne(ServerVm v)
+    {
+        v.Checking();
+        v.Apply(await ServerPinger.PingAsync(v.Address));
+    }
+
+    void RefreshServers_Click(object sender, RoutedEventArgs e) => _ = PingAll();
+
+    void ToggleAdd_Click(object sender, RoutedEventArgs e)
+    {
+        AddPanel.Visibility = AddPanel.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
+        if (AddPanel.Visibility == Visibility.Visible) SrvName.Focus();
+    }
+
+    void SrvAddr_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter) AddServer_Click(sender, e);
+    }
+
+    void AddServer_Click(object sender, RoutedEventArgs e)
+    {
+        var address = SrvAddr.Text.Trim();
+        if (address.Length == 0) return;
+        var name = SrvName.Text.Trim();
+        var entry = new ServerEntry { Name = name.Length == 0 ? address : name, Address = address };
+
+        var s = AppSettings.Current;
+        s.Servers.Add(entry);
+        s.Save();
+
+        var vm = new ServerVm(entry);
+        _servers.Add(vm);
+        ServersHint.Visibility = Visibility.Collapsed;
+        SrvName.Text = "";
+        SrvAddr.Text = "";
+        AddPanel.Visibility = Visibility.Collapsed;
+        _ = PingOne(vm);
+    }
+
+    void Server_Click(object sender, MouseButtonEventArgs e)
+    {
+        if (((FrameworkElement)sender).DataContext is not ServerVm v) return;
+        _ = LaunchController.PlayAsync(v.Address);
+    }
+
+    void DeleteServer_Click(object sender, RoutedEventArgs e)
+    {
+        if (((FrameworkElement)sender).DataContext is not ServerVm v) return;
+        var s = AppSettings.Current;
+        s.Servers.Remove(v.Entry);
+        s.Save();
+        _servers.Remove(v);
+        ServersHint.Visibility = _servers.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     void LeavePack_Click(object sender, RoutedEventArgs e) => LeaveToManual();
