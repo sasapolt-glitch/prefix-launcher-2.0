@@ -1,6 +1,7 @@
 [Setup]
 AppName=Prefix Launcher
 AppVersion=1.0.0
+SetupIconFile=Assets\PrefixIcon.ico
 DefaultDirName={autopf}\Prefix Launcher
 DefaultGroupName=Prefix Launcher
 OutputDir=installer
@@ -14,7 +15,7 @@ UninstallDisplayIcon={app}\PrefixLauncher.exe
 Name: "russian"; MessagesFile: "compiler:Languages\Russian.isl"
 
 [Tasks]
-Name: "desktopicon"; Description: "Создать ярлык на рабочем столе"
+Name: "desktopicon"; Description: "Создать ярлык на рабочем столе"; GroupDescription: "Дополнительные значки:"
 
 [Files]
 Source: "publish\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion

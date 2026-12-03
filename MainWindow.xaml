@@ -1,7 +1,7 @@
 <Window x:Class="PrefixLauncher.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Prefix Launcher" Width="1120" Height="700" WindowStartupLocation="CenterScreen"
+        Title="Prefix Launcher" Icon="Assets/PrefixIcon.ico" Width="1120" Height="700" WindowStartupLocation="CenterScreen"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent" ResizeMode="CanMinimize"
         FontFamily="Segoe UI" Opacity="0">
   <Window.Triggers>
@@ -51,7 +51,7 @@
           <!-- Верхняя панель: логотип слева, кнопки и выход справа -->
           <Grid Background="Transparent" MouseLeftButtonDown="Drag">
             <TextBlock x:Name="Logo" Text="PREFIX" FontSize="26" FontWeight="Bold" Margin="28,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Left"
-                       Foreground="{StaticResource AccentGradient}" Cursor="Hand" MouseLeftButtonUp="Logo_Click"/>
+                       Foreground="{StaticResource AccentGradient}" Cursor="Hand" MouseLeftButtonDown="Logo_Click"/>
             <StackPanel x:Name="TopNav" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,20,0"/>
           </Grid>
 

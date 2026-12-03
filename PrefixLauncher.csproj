@@ -8,11 +8,19 @@
     <AssemblyName>PrefixLauncher</AssemblyName>
     <RootNamespace>PrefixLauncher</RootNamespace>
     <Version>1.0.0</Version>
+    <ApplicationIcon>Assets\PrefixIcon.ico</ApplicationIcon>
+    <TieredPGO>true</TieredPGO>
+    <TieredCompilationQuickJitForLoops>true</TieredCompilationQuickJitForLoops>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <PublishReadyToRun>true</PublishReadyToRun>
   </PropertyGroup>
   <ItemGroup>
     <Compile Remove="PrefixServer\**" />
   </ItemGroup>
   <ItemGroup>
+    <Resource Include="Assets\PrefixIcon.ico" />
     <None Include="Assets\PrefixTextures.zip" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>

@@ -29,6 +29,7 @@ public class AppSettings
     public string AuthRole { get; set; } = "";
     public bool SkinSlim { get; set; } = false;
     public bool VisualsEnabled { get; set; } = true;
+    public bool OptimizeGame { get; set; } = true;
     public string ActivePack { get; set; } = "";
     public Dictionary<string, string> LoaderVersions { get; set; } = new();
 

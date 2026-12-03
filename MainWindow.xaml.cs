@@ -122,6 +122,7 @@ public partial class MainWindow : Window
 
     void Logo_Click(object sender, MouseButtonEventArgs e)
     {
+        e.Handled = true; // не даём родителю начать перетаскивание окна
         if (_active != null) { _active.IsChecked = false; _active = null; }
         if (Host.Content is not PlayPage) _ = Navigate(new PlayPage());
     }

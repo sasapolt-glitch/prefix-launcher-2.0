@@ -5,12 +5,18 @@
     <TextBlock Text="Настройки" Style="{StaticResource H1}"/>
     <TextBlock x:Name="RamLabel" FontSize="16" Margin="0,0,0,8"/>
     <Slider x:Name="RamSlider" Minimum="1024" Maximum="16384" TickFrequency="512" IsSnapToTickEnabled="True" ValueChanged="Ram_Changed"/>
+    <TextBlock Text="Оптимизация игры" FontSize="16" Margin="0,24,0,8"/>
+    <ComboBox x:Name="OptBox" Style="{StaticResource GlassCombo}"/>
+    <TextBlock Text="Быстрый сборщик мусора Java (меньше фризов) и защита от нехватки памяти: игре не отдаётся больше 70% ОЗУ компьютера." Style="{StaticResource Muted}" FontSize="12" Margin="0,6,0,0"/>
+    <TextBlock Text="Оптимизация Minecraft" FontSize="16" Margin="0,24,0,8"/>
+    <Button x:Name="TuneBtn" Content="Оптимизировать Minecraft" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Click="Tune_Click"/>
+    <TextBlock Text="Ставит настройки графики для высокого FPS (дальность прорисовки, частицы и др.) и моды ускорения Sodium, Lithium, FerriteCore, ModernFix, Entity Culling для Fabric. Закрой игру перед нажатием." Style="{StaticResource Muted}" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap"/>
     <TextBlock Text="Папка игры" FontSize="16" Margin="0,24,0,8"/>
     <TextBox x:Name="DirBox" Style="{StaticResource GlassTextBox}"/>
     <TextBlock Text="Prefix Visuals (встроенный мод)" FontSize="16" Margin="0,24,0,8"/>
     <ComboBox x:Name="VisualsBox" Style="{StaticResource GlassCombo}"/>
     <TextBlock Text="Мод: Fabric 1.21.1, 1.21.4 и 1.21.5, ставится сам. Текстуры интерфейса работают на любом загрузчике. Всё возвращается при каждом запуске игры, отключить можно только здесь." Style="{StaticResource Muted}" FontSize="12" Margin="0,6,0,0"/>
     <Button Content="Сохранить" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Margin="0,24,0,0" Click="Save_Click"/>
-    <TextBlock x:Name="Info" Style="{StaticResource Muted}" Margin="0,12,0,0"/>
+    <TextBlock x:Name="Info" Style="{StaticResource Muted}" Margin="0,12,0,0" TextWrapping="Wrap"/>
   </StackPanel>
 </UserControl>

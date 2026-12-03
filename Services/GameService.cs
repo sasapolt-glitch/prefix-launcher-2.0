@@ -72,12 +72,12 @@ public static class GameService
         launcher.FileProgressChanged += (_, e) =>
             report($"Загрузка: {e.Name}", e.TotalTasks == 0 ? 0 : 100.0 * e.ProgressedTasks / e.TotalTasks);
 
-        var process = await launcher.InstallAndBuildProcessAsync(versionName, new MLaunchOption
-        {
-            Session = session,
-            MaximumRamMb = AppSettings.Current.RamMb
-        });
+        var option = new MLaunchOption { Session = session };
+        Optimizer.Apply(option);
+
+        var process = await launcher.InstallAndBuildProcessAsync(versionName, option);
         process.Start();
+        try { process.PriorityClass = ProcessPriorityClass.AboveNormal; } catch { }
         return process;
     }
 }
