@@ -32,14 +32,14 @@ final class Ambient {
                 double x = mc.player.getX() + (r.nextDouble() - 0.5) * 28;
                 double z = mc.player.getZ() + (r.nextDouble() - 0.5) * 28;
                 double y = mc.player.getY() + r.nextDouble() * 9 - 1;
-                mc.world.addParticle(type, x, y, z, (r.nextDouble() - 0.5) * 0.02, fall, (r.nextDouble() - 0.5) * 0.02);
+                mc.particleManager.addParticle(type, x, y, z, (r.nextDouble() - 0.5) * 0.02, fall, (r.nextDouble() - 0.5) * 0.02);
             }
         }
 
         if (Config.trail) {
             Vec3d v = mc.player.getVelocity();
             if (v.horizontalLengthSquared() > 0.003 && mc.player.isOnGround()) {
-                mc.world.addParticle(ParticleTypes.END_ROD, mc.player.getX(), mc.player.getY() + 0.1, mc.player.getZ(), 0, 0.01, 0);
+                mc.particleManager.addParticle(ParticleTypes.END_ROD, mc.player.getX(), mc.player.getY() + 0.1, mc.player.getZ(), 0, 0.01, 0);
             }
         }
 
@@ -47,7 +47,7 @@ final class Ambient {
         if (Config.hit && attack && !wasAttack && mc.currentScreen == null && mc.crosshairTarget instanceof EntityHitResult hit) {
             Entity e = hit.getEntity();
             for (int i = 0; i < 14; i++) {
-                mc.world.addParticle(ParticleTypes.WITCH,
+                mc.particleManager.addParticle(ParticleTypes.WITCH,
                         e.getX() + (r.nextDouble() - 0.5) * e.getWidth(),
                         e.getY() + e.getHeight() * (0.3 + r.nextDouble() * 0.6),
                         e.getZ() + (r.nextDouble() - 0.5) * e.getWidth(),
