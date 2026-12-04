@@ -10,7 +10,7 @@ namespace PrefixLauncher.Services;
 public static class Updater
 {
     // ВАЖНО: замени на свой репозиторий в формате "ник/репозиторий"
-    public const string Repo = "OWNER/REPO";
+    public const string Repo = "sasapol-glitch/prefix-launcher2.0";
 
     const string AssetName = "PrefixLauncher-Setup.exe";
 
