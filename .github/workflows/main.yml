@@ -61,6 +61,12 @@ jobs:
           New-Item -ItemType Directory -Force -Path (Join-Path $root 'Pages') | Out-Null
           New-Item -ItemType Directory -Force -Path (Join-Path $root 'Services') | Out-Null
           Get-ChildItem -Path $root -File | Where-Object { ($_.Extension -in '.cs','.xaml') -and ($keep -notcontains $_.Name) } | ForEach-Object {
+            $isServer = ($_.Name -eq 'Program.cs') -or ($_.Extension -eq '.cs' -and (Select-String -Path $_.FullName -Pattern 'WebApplication\.CreateBuilder|class RelayServer' -Quiet))
+            if ($isServer) {
+              Write-Warning "Server file skipped (belongs in FriendsServer): $($_.Name)"
+              Remove-Item -LiteralPath $_.FullName -Force
+              return
+            }
             $folder = if ($_.Name -match 'Page\.xaml(\.cs)?$') { 'Pages' } else { 'Services' }
             Write-Warning "Moved $($_.Name) to $folder"
             Move-Item -LiteralPath $_.FullName -Destination (Join-Path (Join-Path $root $folder) $_.Name) -Force
