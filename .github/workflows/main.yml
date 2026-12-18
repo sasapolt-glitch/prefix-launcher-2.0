@@ -1,4 +1,4 @@
-herename: Build Setup.exe
+name: Build Setup.exe
 
 on:
   push:
@@ -76,8 +76,9 @@ jobs:
         shell: pwsh
         run: |
           if (Test-Path builtin) { Copy-Item builtin publish\builtin -Recurse }
+          Write-Host "Built-in mods in the launcher:"
           if (Test-Path publish\builtin) { Get-ChildItem publish\builtin | ForEach-Object { Write-Host " - $($_.Name)" } }
-          else { Write-Warning "No mods were built, so the Visuals menu (RShift) will not work." }
+          else { Write-Warning "No mods were built, so the Visuals menu (RShift) will not work. Open the 'mod' jobs above to see the error." }
 
       - name: Install Inno Setup
         run: choco install innosetup -y
