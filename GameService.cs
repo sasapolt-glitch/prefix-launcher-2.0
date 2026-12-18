@@ -69,6 +69,7 @@ public static class GameService
         }
 
         FriendsService.WriteModFile(); // список друзей для мода (фиолетовые ники)
+        if (AppSettings.Current.UnlockFps) MinecraftTuner.UnlockFps();
 
         var launcher = new MinecraftLauncher(GamePath());
         launcher.FileProgressChanged += (_, e) =>

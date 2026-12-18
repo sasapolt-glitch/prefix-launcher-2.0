@@ -9,6 +9,9 @@
     <TextBlock Text="Оптимизация игры" FontSize="16" Margin="0,24,0,8"/>
     <ComboBox x:Name="OptBox" Style="{StaticResource GlassCombo}"/>
     <TextBlock Text="Быстрый сборщик мусора Java (меньше фризов) и защита от нехватки памяти: игре не отдаётся больше 70% ОЗУ компьютера." Style="{StaticResource Muted}" FontSize="12" Margin="0,6,0,0"/>
+    <TextBlock Text="Лимит FPS" FontSize="16" Margin="0,24,0,8"/>
+    <ComboBox x:Name="FpsBox" Style="{StaticResource GlassCombo}"/>
+    <TextBlock Text="Перед каждым запуском лаунчер ставит «Макс. FPS: без ограничения» и выключает вертикальную синхронизацию (она держит FPS на уровне частоты монитора, обычно 60). Если появятся разрывы картинки, выбери «Не трогать»." Style="{StaticResource Muted}" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap"/>
     <TextBlock Text="Оптимизация Minecraft" FontSize="16" Margin="0,24,0,8"/>
     <Button x:Name="TuneBtn" Content="Оптимизировать Minecraft" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Click="Tune_Click"/>
     <TextBlock Text="Ставит настройки графики для высокого FPS (дальность прорисовки, частицы и др.) и моды ускорения Sodium, Lithium, FerriteCore, ModernFix, Entity Culling для Fabric. Закрой игру перед нажатием." Style="{StaticResource Muted}" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap"/>

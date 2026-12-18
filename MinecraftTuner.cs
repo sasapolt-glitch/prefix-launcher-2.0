@@ -12,14 +12,30 @@ public static class MinecraftTuner
         ("particles", "1"),
         ("biomeBlendRadius", "1"),
         ("mipmapLevels", "2"),
-        ("maxFps", "260"),
+        ("maxFps", "260"),          // 260 в Minecraft = «без ограничения»
+        ("enableVsync", "false"),   // VSync ограничивает FPS частотой монитора (обычно 60)
         ("graphicsMode", "0"),
     };
 
     // slug на Modrinth: Sodium, Lithium, FerriteCore, ModernFix, Entity Culling
     static readonly string[] PerfMods = { "sodium", "lithium", "ferrite-core", "modernfix", "entityculling" };
 
-    public static int ApplyOptions()
+    // Только то, что нужно для снятия лимита FPS
+    static readonly (string Key, string Value)[] FpsOptions =
+    {
+        ("maxFps", "260"),
+        ("enableVsync", "false"),
+    };
+
+    public static int ApplyOptions() => WriteOptions(Options);
+
+    /// Снимает лимит FPS (вызывается перед запуском игры, когда она точно не запущена).
+    public static void UnlockFps()
+    {
+        try { WriteOptions(FpsOptions); } catch { }
+    }
+
+    static int WriteOptions((string Key, string Value)[] options)
     {
         var dir = AppSettings.Current.GameDir;
         Directory.CreateDirectory(dir);
@@ -27,7 +43,7 @@ public static class MinecraftTuner
         var lines = File.Exists(path) ? File.ReadAllLines(path).ToList() : new List<string>();
 
         int changed = 0;
-        foreach (var (key, value) in Options)
+        foreach (var (key, value) in options)
         {
             var i = lines.FindIndex(l => l.StartsWith(key + ":", StringComparison.Ordinal));
             // в новых версиях graphicsMode может быть словом, а не числом: такое не трогаем
@@ -37,7 +53,7 @@ public static class MinecraftTuner
             if (i < 0) { lines.Add(line); changed++; }
             else if (lines[i] != line) { lines[i] = line; changed++; }
         }
-        File.WriteAllLines(path, lines);
+        if (changed > 0) File.WriteAllLines(path, lines);
         return changed;
     }
 

@@ -15,6 +15,8 @@ public partial class SettingsPage : UserControl
         VisualsBox.SelectedIndex = AppSettings.Current.VisualsEnabled ? 0 : 1;
         OptBox.ItemsSource = new[] { "Включена", "Выключена" };
         OptBox.SelectedIndex = AppSettings.Current.OptimizeGame ? 0 : 1;
+        FpsBox.ItemsSource = new[] { "Снять лимит (рекомендуется)", "Не трогать" };
+        FpsBox.SelectedIndex = AppSettings.Current.UnlockFps ? 0 : 1;
         RamSlider.Maximum = Math.Min(16384, Math.Max(2048, (int)(Optimizer.TotalRamMb() * 0.7) / 512 * 512));
         RamSlider.Value = Math.Min(AppSettings.Current.RamMb, RamSlider.Maximum);
         Ram_Changed(null!, null!);
@@ -65,6 +67,7 @@ public partial class SettingsPage : UserControl
         }
         s.VisualsEnabled = VisualsBox.SelectedIndex == 0;
         s.OptimizeGame = OptBox.SelectedIndex == 0;
+        s.UnlockFps = FpsBox.SelectedIndex == 0;
         s.Save();
         Info.Text = "Сохранено ✓";
     }
