@@ -17,6 +17,7 @@ public partial class MainWindow : Window
 {
     RadioButton? _active;
     Button? _playBtn;
+    RadioButton? _notifBtn;
     int _navId;
 
     public MainWindow()
@@ -25,7 +26,13 @@ public partial class MainWindow : Window
         BuildNav();
         LaunchController.Changed += OnLaunchChanged;
         Notifier.Shown += ShowToast;
-        Closed += (_, _) => { LaunchController.Changed -= OnLaunchChanged; Notifier.Shown -= ShowToast; };
+        FriendsService.Changed += UpdateBadge;
+        FriendsService.Start();
+        Closed += (_, _) =>
+        {
+            LaunchController.Changed -= OnLaunchChanged; Notifier.Shown -= ShowToast;
+            FriendsService.Changed -= UpdateBadge; FriendsService.Stop();
+        };
         _ = Navigate(new PlayPage());
         Loaded += async (_, _) => { await Task.Delay(2000); await Updater.CheckAndPromptAsync(this); };
     }
@@ -49,18 +56,31 @@ public partial class MainWindow : Window
         {
             new("🧩", "Моды", () => new ModsPage(), null),
             new("👕", "Скины", () => new SkinsPage(), null),
+            new("👥", "Друзья", () => new FriendsPage(), null),
             new("", "", null, null), // место для кнопки "Играть"
+            new("🔔", "Уведомления", () => new NotificationsPage(), null),
             new("📰", "Новости", () => new NewsPage(), null),
             new("⚙", "Настройки", () => new SettingsPage(), null),
         };
         for (int i = 0; i < dock.Length; i++)
         {
             if (dock[i].Page == null && dock[i].Act == null) { AddPlay(i); continue; }
-            AddNav(Dock, "DockButton", dock[i], i, fromTop: false);
+            var rb = AddNav(Dock, "DockButton", dock[i], i, fromTop: false);
+            if (dock[i].Title == "Уведомления") { _notifBtn = rb; _notifItem = dock[i]; }
         }
     }
 
-    void AddNav(Panel target, string style, NavItem it, int index, bool fromTop)
+    NavItem? _notifItem;
+
+    // Число непрочитанного на значке колокольчика
+    void UpdateBadge()
+    {
+        if (_notifBtn == null || _notifItem == null) return;
+        var n = FriendsService.Badge;
+        _notifBtn.DataContext = _notifItem with { Icon = n > 0 ? $"🔔 {n}" : "🔔" };
+    }
+
+    RadioButton AddNav(Panel target, string style, NavItem it, int index, bool fromTop)
     {
         var rb = new RadioButton
         {
@@ -73,6 +93,7 @@ public partial class MainWindow : Window
         rb.Click += (_, _) => OnNav(rb, it);
         target.Children.Add(rb);
         Reveal(rb, index);
+        return rb;
     }
 
     void AddPlay(int index)

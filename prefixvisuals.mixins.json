@@ -1,0 +1,13 @@
+{
+  "required": false,
+  "package": "com.prefix.visuals.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "EntityMixin",
+    "PlayerEntityMixin",
+    "PlayerListHudMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

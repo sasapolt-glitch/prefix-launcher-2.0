@@ -17,6 +17,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Remove="PrefixServer\**" />
+    <Compile Remove="FriendsServer\**" />
+    <None Remove="FriendsServer\**" />
   </ItemGroup>
   <ItemGroup>
     <Resource Include="Assets\PrefixIcon.ico" />

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "prefixvisuals",
+  "version": "1.0.0",
+  "name": "Prefix Visuals",
+  "description": "Красивые визуальные эффекты для Minecraft. Меню на правый Shift.",
+  "authors": ["Prefix"],
+  "environment": "client",
+  "mixins": ["prefixvisuals.mixins.json"],
+  "entrypoints": {
+    "client": ["com.prefix.visuals.PrefixVisuals"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "${minecraft_version}",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
