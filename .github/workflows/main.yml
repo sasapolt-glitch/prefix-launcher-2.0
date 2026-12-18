@@ -53,17 +53,20 @@ jobs:
         with:
           dotnet-version: 8.0.x
 
-      - name: Remove duplicate project copies
+      - name: Remove stray and duplicate files
         shell: pwsh
         run: |
           $root = (Get-Location).Path
+          $keep = @('App.xaml','App.xaml.cs','MainWindow.xaml','MainWindow.xaml.cs','LoginWindow.xaml','LoginWindow.xaml.cs')
+          Get-ChildItem -Path $root -File | Where-Object { ($_.Extension -in '.cs','.xaml') -and ($keep -notcontains $_.Name) } | ForEach-Object {
+            Write-Warning "Stray file removed from build: $($_.Name)"
+            Remove-Item $_.FullName -Force
+          }
           $dups = Get-ChildItem -Recurse -Filter PrefixLauncher.csproj -File | Where-Object { $_.DirectoryName -ne $root }
           foreach ($d in $dups) {
-            Write-Warning "Duplicate project folder found and skipped: $($d.DirectoryName)"
+            Write-Warning "Duplicate project folder skipped: $($d.DirectoryName)"
             Remove-Item $d.DirectoryName -Recurse -Force
           }
-          Write-Host "XAML pages found:"
-          Get-ChildItem -Recurse -Filter SkinsPage.xaml -File | ForEach-Object { Write-Host " - $($_.FullName)" }
 
       - name: Download built-in mods
         continue-on-error: true
@@ -90,7 +93,7 @@ jobs:
           if (Test-Path builtin) { Copy-Item builtin publish\builtin -Recurse }
           Write-Host "Built-in mods in the launcher:"
           if (Test-Path publish\builtin) { Get-ChildItem publish\builtin | ForEach-Object { Write-Host " - $($_.Name)" } }
-          else { Write-Warning "No mods were built, so the Visuals menu (RShift) will not work." }
+          else { Write-Warning "No mods were built, so the Visuals menu (RShift) will not work. Open the 'mod' jobs above to see the error." }
 
       - name: Install Inno Setup
         run: choco install innosetup -y
