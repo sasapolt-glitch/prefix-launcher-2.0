@@ -53,6 +53,18 @@ jobs:
         with:
           dotnet-version: 8.0.x
 
+      - name: Remove duplicate project copies
+        shell: pwsh
+        run: |
+          $root = (Get-Location).Path
+          $dups = Get-ChildItem -Recurse -Filter PrefixLauncher.csproj -File | Where-Object { $_.DirectoryName -ne $root }
+          foreach ($d in $dups) {
+            Write-Warning "Duplicate project folder found and skipped: $($d.DirectoryName)"
+            Remove-Item $d.DirectoryName -Recurse -Force
+          }
+          Write-Host "XAML pages found:"
+          Get-ChildItem -Recurse -Filter SkinsPage.xaml -File | ForEach-Object { Write-Host " - $($_.FullName)" }
+
       - name: Download built-in mods
         continue-on-error: true
         uses: actions/download-artifact@v4
@@ -78,7 +90,7 @@ jobs:
           if (Test-Path builtin) { Copy-Item builtin publish\builtin -Recurse }
           Write-Host "Built-in mods in the launcher:"
           if (Test-Path publish\builtin) { Get-ChildItem publish\builtin | ForEach-Object { Write-Host " - $($_.Name)" } }
-          else { Write-Warning "No mods were built, so the Visuals menu (RShift) will not work. Open the 'mod' jobs above to see the error." }
+          else { Write-Warning "No mods were built, so the Visuals menu (RShift) will not work." }
 
       - name: Install Inno Setup
         run: choco install innosetup -y
