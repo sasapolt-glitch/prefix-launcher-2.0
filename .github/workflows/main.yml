@@ -53,20 +53,25 @@ jobs:
         with:
           dotnet-version: 8.0.x
 
-      - name: Remove stray and duplicate files
+      - name: Organize files
         shell: pwsh
         run: |
           $root = (Get-Location).Path
           $keep = @('App.xaml','App.xaml.cs','MainWindow.xaml','MainWindow.xaml.cs','LoginWindow.xaml','LoginWindow.xaml.cs')
+          New-Item -ItemType Directory -Force -Path (Join-Path $root 'Pages') | Out-Null
+          New-Item -ItemType Directory -Force -Path (Join-Path $root 'Services') | Out-Null
           Get-ChildItem -Path $root -File | Where-Object { ($_.Extension -in '.cs','.xaml') -and ($keep -notcontains $_.Name) } | ForEach-Object {
-            Write-Warning "Stray file removed from build: $($_.Name)"
-            Remove-Item $_.FullName -Force
+            $folder = if ($_.Name -match 'Page\.xaml(\.cs)?$') { 'Pages' } else { 'Services' }
+            Write-Warning "Moved $($_.Name) to $folder"
+            Move-Item -LiteralPath $_.FullName -Destination (Join-Path (Join-Path $root $folder) $_.Name) -Force
           }
           $dups = Get-ChildItem -Recurse -Filter PrefixLauncher.csproj -File | Where-Object { $_.DirectoryName -ne $root }
           foreach ($d in $dups) {
             Write-Warning "Duplicate project folder skipped: $($d.DirectoryName)"
             Remove-Item $d.DirectoryName -Recurse -Force
           }
+          Write-Host "Pages:"; Get-ChildItem (Join-Path $root 'Pages') -Name
+          Write-Host "Services:"; Get-ChildItem (Join-Path $root 'Services') -Name
 
       - name: Download built-in mods
         continue-on-error: true
