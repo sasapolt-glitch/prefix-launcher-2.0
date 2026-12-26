@@ -11,6 +11,7 @@ import org.lwjgl.glfw.GLFW;
 public class PrefixVisuals implements ClientModInitializer {
     public static KeyBinding menuKey;
     public static KeyBinding zoomKey;
+    public static KeyBinding freecamKey;
 
     @Override
     public void onInitializeClient() {
@@ -21,10 +22,20 @@ public class PrefixVisuals implements ClientModInitializer {
         zoomKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.prefixvisuals.zoom", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_C, "category.prefixvisuals"));
 
+        freecamKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.prefixvisuals.freecam", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_V, "category.prefixvisuals"));
+
+        ClientTickEvents.START_CLIENT_TICK.register(Freecam::preTick);
+
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (menuKey.wasPressed()) {
                 if (client.currentScreen == null) client.setScreen(new MenuScreen());
             }
+            while (freecamKey.wasPressed()) {
+                if (client.currentScreen == null) Freecam.toggle(client);
+            }
+            Freecam.tick(client);
+            Fullbright.tick(client);
             Ambient.tick(client);
             Presence.tick(client);
         });

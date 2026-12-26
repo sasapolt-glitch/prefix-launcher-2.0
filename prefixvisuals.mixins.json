@@ -3,9 +3,8 @@
   "package": "com.prefix.visuals.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "EntityMixin",
-    "PlayerEntityMixin",
-    "PlayerListHudMixin"
+    "LivingEntityRendererMixin",
+    "CameraMixin"
   ],
   "injectors": {
     "defaultRequire": 0

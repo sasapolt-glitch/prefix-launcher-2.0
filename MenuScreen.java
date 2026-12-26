@@ -1,5 +1,6 @@
 package com.prefix.visuals;
 
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
@@ -19,8 +20,8 @@ import java.util.function.Supplier;
 public class MenuScreen extends Screen {
     private static final int PW = 450, PH = 252, SB = 124;
     private static final int RX = SB + 14, RW = PW - SB - 28, RY = 52, RH = 26;
-    private static final String[] TABS = {"Визуалы", "HUD", "Интерфейс", "Эффекты", "Прочее"};
-    private static final String[] SUBS = {"Настрой свой игровой стиль", "Информация на экране", "Элементы интерфейса", "Частицы и эффекты", "Дополнительно"};
+    private static final String[] TABS = {"Визуалы", "HUD", "Интерфейс", "Эффекты", "Прочее", "Камера"};
+    private static final String[] SUBS = {"Настрой свой игровой стиль", "Информация на экране", "Элементы интерфейса", "Частицы и эффекты", "Дополнительно", "Камера, ники и яркость"};
     private static final String[] MODES = {"Искры", "Лепестки", "Снег", "Свечение"};
     private static final int[] COLORS = {0xA855F7, 0x3B82F6, 0xEC4899, 0x22C55E, 0xF59E0B, 0xEF4444, 0x06B6D4, 0xFFFFFF};
 
@@ -114,6 +115,21 @@ public class MenuScreen extends Screen {
                 r.add(toggle("Следы при ходьбе", "Искры за спиной", () -> Config.trail, () -> Config.trail = !Config.trail));
                 r.add(toggle("Эффект при ударе", "Фиолетовые искры по цели", () -> Config.hit, () -> Config.hit = !Config.hit));
                 r.add(toggle("Фиолетовая дымка неба", "Свечение, когда смотришь вверх", () -> Config.sky, () -> Config.sky = !Config.sky));
+            }
+            case 5 -> {
+                r.add(toggle("Мой ник в F5", "Свой ник виден от 3-го лица", () -> Config.ownNick, () -> Config.ownNick = !Config.ownNick));
+                r.add(toggle("Ники при скрытом HUD", "Ники видны, когда скрыт интерфейс (F1)", () -> Config.nicksHud, () -> Config.nicksHud = !Config.nicksHud));
+                r.add(toggle("Свободная камера", "Клавиша V, игрок стоит на месте", () -> Config.freecam, () -> Config.freecam = !Config.freecam));
+                r.add(slider("Скорость камеры", "Как быстро летает камера",
+                        () -> (Config.freecamSpeed - 1) / 9.0, v -> Config.freecamSpeed = 1 + (int) Math.round(Math.max(0, Math.min(1, v)) * 9)));
+                Row cam = button("Камера сейчас", "Закроет меню и включит камеру", "Вкл", () -> {
+                    MinecraftClient mc = MinecraftClient.getInstance();
+                    close();
+                    Freecam.toggle(mc);
+                });
+                cam.value = () -> Freecam.active ? "Выключить" : "Включить";
+                r.add(cam);
+                r.add(toggle("Полная яркость", "Видно в темноте, как с ночным зрением", () -> Config.fullbright, () -> Config.fullbright = !Config.fullbright));
             }
             default -> {
                 r.add(toggle("Зум", "Удерживай клавишу C", () -> Config.zoom, () -> Config.zoom = !Config.zoom));

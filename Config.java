@@ -11,6 +11,8 @@ public final class Config {
     public static boolean enabled = true, hud = true, keys = true, panel = true, glow = true, bars = false,
             toasts = true, hint = true, ambient = true, trail = false, hit = true, sky = true, zoom = true, textures = true;
     public static int ambientMode = 0, density = 4, accent = 0xA855F7;
+    public static boolean ownNick = true, nicksHud = true, freecam = true, fullbright = false;
+    public static int freecamSpeed = 4;
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("prefix-visuals.json");
@@ -19,6 +21,8 @@ public final class Config {
         boolean enabled = true, hud = true, keys = true, panel = true, glow = true, bars = false,
                 toasts = true, hint = true, ambient = true, trail = false, hit = true, sky = true, zoom = true, textures = true;
         int ambientMode = 0, density = 4, accent = 0xA855F7;
+        boolean ownNick = true, nicksHud = true, freecam = true, fullbright = false;
+        int freecamSpeed = 4;
     }
 
     private Config() {}
@@ -40,6 +44,8 @@ public final class Config {
         ambientMode = Math.max(0, Math.min(3, d.ambientMode));
         density = Math.max(1, Math.min(10, d.density));
         accent = d.accent & 0xFFFFFF;
+        ownNick = d.ownNick; nicksHud = d.nicksHud; freecam = d.freecam; fullbright = d.fullbright;
+        freecamSpeed = Math.max(1, Math.min(10, d.freecamSpeed));
     }
 
     public static void reset() {
@@ -53,6 +59,8 @@ public final class Config {
         d.toasts = toasts; d.hint = hint; d.ambient = ambient; d.trail = trail; d.hit = hit; d.sky = sky;
         d.zoom = zoom; d.textures = textures;
         d.ambientMode = ambientMode; d.density = density; d.accent = accent;
+        d.ownNick = ownNick; d.nicksHud = nicksHud; d.freecam = freecam; d.fullbright = fullbright;
+        d.freecamSpeed = freecamSpeed;
         try {
             Files.writeString(FILE, GSON.toJson(d));
         } catch (Exception ignored) {
