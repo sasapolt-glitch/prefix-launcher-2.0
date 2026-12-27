@@ -95,7 +95,8 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
-- name: Organize files
+
+      - name: Organize files
         shell: pwsh
         run: |
           $root = (Get-Location).Path
