@@ -1,9 +1,8 @@
-using System.Diagnostics;
 using System.Windows;
 
 namespace PrefixLauncher.Services;
 
-/// Обновление лаунчера из релизов GitHub: проверка при запуске, вопрос, скачивание и тихая установка.
+/// Обновление лаунчера из релизов GitHub: проверка при запуске и красивое окно с выбором.
 public static class Updater
 {
     public static Version Current => UpdateCore.Current;
@@ -23,40 +22,12 @@ public static class Updater
         catch { /* нет сети или лимит GitHub: при запуске просто пропускаем */ }
     }
 
-    public static async Task PromptAndInstallAsync(Window owner, UpdateInfo u)
+    /// Показывает окно обновления. Для установленной версии кнопка «Обновить» сама скачивает и ставит новую.
+    public static Task PromptAndInstallAsync(Window owner, UpdateInfo u)
     {
-        var notes = string.IsNullOrWhiteSpace(u.Notes) ? "" : "\n\nЧто нового:\n" + u.Notes;
-
-        if (!IsInstalled)
-        {
-            // Портативная копия: установщик поставил бы вторую копию рядом, поэтому просто открываем страницу загрузки
-            var open = MessageBox.Show(owner,
-                $"Доступна новая версия {u.Version} (у тебя {Current}).\nЭто портативная копия лаунчера. Открыть страницу загрузки?" + notes,
-                "Обновление Prefix Launcher", MessageBoxButton.YesNo, MessageBoxImage.Information);
-            if (open == MessageBoxResult.Yes && u.PageUrl.StartsWith("https://github.com/", StringComparison.Ordinal))
-                Process.Start(new ProcessStartInfo(u.PageUrl) { UseShellExecute = true });
-            return;
-        }
-
-        var ask = MessageBox.Show(owner,
-            $"Доступна новая версия {u.Version} (у тебя {Current}).\nОбновить сейчас? Лаунчер перезапустится." + notes,
-            "Обновление Prefix Launcher", MessageBoxButton.YesNo, MessageBoxImage.Information);
-        if (ask != MessageBoxResult.Yes) return;
-
-        try
-        {
-            Notifier.Show("Обновление", "Скачиваю новую версию...", null);
-            var file = Path.Combine(Path.GetTempPath(), $"PrefixLauncher-Setup-{u.Version}.exe");
-            await UpdateCore.DownloadAsync(u, file);
-
-            // Установщик закроет лаунчер сам и после обновления запустит его снова (запись в [Run] у установщика)
-            Process.Start(new ProcessStartInfo(file, "/SILENT /SUPPRESSMSGBOXES /SP- /CLOSEAPPLICATIONS") { UseShellExecute = true });
-            Application.Current.Shutdown();
-        }
-        catch (Exception ex)
-        {
-            MessageBox.Show(owner, "Не удалось обновиться: " + ex.Message, "Обновление Prefix Launcher",
-                MessageBoxButton.OK, MessageBoxImage.Warning);
-        }
+        var dlg = new UpdateDialog(u, IsInstalled);
+        if (owner != null) dlg.Owner = owner;
+        dlg.ShowDialog();
+        return Task.CompletedTask;
     }
 }
