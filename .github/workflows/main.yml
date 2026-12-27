@@ -16,9 +16,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - mc: "1.21"
+            yarn: "1.21+build.9"
+            api: "0.102.0+1.21"
           - mc: "1.21.1"
             yarn: "1.21.1+build.3"
             api: "0.102.0+1.21.1"
+          - mc: "1.21.2"
+            yarn: "1.21.2+build.1"
+            api: "0.106.1+1.21.2"
+          - mc: "1.21.3"
+            yarn: "1.21.3+build.2"
+            api: "0.114.1+1.21.3"
           - mc: "1.21.4"
             yarn: "1.21.4+build.8"
             api: "0.119.2+1.21.4"
@@ -48,7 +57,7 @@ jobs:
             Move-Item -LiteralPath $_.FullName -Destination (Join-Path $to $n) -Force
           }
           # Старые миксины друзей больше не нужны
-          foreach ($old in 'EntityMixin.java','PlayerEntityMixin.java','PlayerListHudMixin.java') {
+          foreach ($old in 'EntityMixin.java','PlayerEntityMixin.java','PlayerListHudMixin.java','LivingEntityRendererMixin.java') {
             $f = Join-Path (Join-Path $src 'mixin') $old
             if (Test-Path $f) { Remove-Item $f -Force }
           }
@@ -63,6 +72,14 @@ jobs:
       - name: Build mod
         working-directory: PrefixVisuals
         run: gradle build --no-daemon -Pminecraft_version=${{ matrix.mc }} -Pyarn_mappings=${{ matrix.yarn }} -Pfabric_version=${{ matrix.api }} -Parchives_base_name=prefix-visuals-${{ matrix.mc }}-fabric
+      - name: Check built jar
+        run: |
+          JAR=PrefixVisuals/build/libs/prefix-visuals-${{ matrix.mc }}-fabric-1.0.0.jar
+          echo "--- fabric.mod.json"; unzip -p "$JAR" fabric.mod.json
+          echo "--- prefixvisuals.mixins.json"; unzip -p "$JAR" prefixvisuals.mixins.json || true
+          echo "--- mixin classes in jar"; unzip -l "$JAR" | grep -i "mixin" || true
+          unzip -p "$JAR" fabric.mod.json | grep -q '"mixins"' || echo "::warning::В fabric.mod.json нет mixins: ники и камера работать не будут"
+          unzip -p "$JAR" prefixvisuals.mixins.json | grep -q '"refmap"' || echo "::warning::В prefixvisuals.mixins.json нет refmap: миксины могут не подключиться"
       - uses: actions/upload-artifact@v4
         with:
           name: prefix-visuals-${{ matrix.mc }}-fabric
