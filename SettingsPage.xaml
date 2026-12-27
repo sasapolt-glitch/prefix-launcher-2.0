@@ -19,7 +19,12 @@
     <TextBox x:Name="DirBox" Style="{StaticResource GlassTextBox}"/>
     <TextBlock Text="Prefix Visuals (встроенный мод)" FontSize="16" Margin="0,24,0,8"/>
     <ComboBox x:Name="VisualsBox" Style="{StaticResource GlassCombo}"/>
-    <TextBlock Text="Мод: Fabric 1.21.1, 1.21.4 и 1.21.5, ставится сам. Текстуры интерфейса работают на любом загрузчике. Всё возвращается при каждом запуске игры, отключить можно только здесь." Style="{StaticResource Muted}" FontSize="12" Margin="0,6,0,0"/>
+    <TextBlock Text="Мод: Fabric 1.21–1.21.5, ставится сам. Текстуры интерфейса работают на любом загрузчике. Всё возвращается при каждом запуске игры, отключить можно только здесь." Style="{StaticResource Muted}" FontSize="12" Margin="0,6,0,0"/>
+    <TextBlock Text="Обновления лаунчера" FontSize="16" Margin="0,24,0,8"/>
+    <TextBlock x:Name="VersionLabel" Style="{StaticResource Muted}" FontSize="12" Margin="0,0,0,8"/>
+    <ComboBox x:Name="UpdBox" Style="{StaticResource GlassCombo}"/>
+    <Button x:Name="UpdBtn" Content="Проверить обновления" Style="{StaticResource GhostButton}" HorizontalAlignment="Left" Margin="0,10,0,0" Click="Update_Click"/>
+    <TextBlock x:Name="UpdInfo" Style="{StaticResource Muted}" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap"/>
     <Button Content="Сохранить" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Margin="0,24,0,0" Click="Save_Click"/>
     <TextBlock x:Name="Info" Style="{StaticResource Muted}" Margin="0,12,0,0" TextWrapping="Wrap"/>
   </StackPanel>

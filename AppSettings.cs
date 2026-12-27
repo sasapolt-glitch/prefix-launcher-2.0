@@ -37,6 +37,8 @@ public class AppSettings
     public bool OptimizeGame { get; set; } = true;
     /// Снимать лимит FPS при каждом запуске: maxFps = без ограничения и выключенная вертикальная синхронизация.
     public bool UnlockFps { get; set; } = true;
+    /// Проверять обновления лаунчера при запуске.
+    public bool AutoUpdate { get; set; } = true;
     public string ActivePack { get; set; } = "";
     public List<ServerEntry> Servers { get; set; } = new();
     public Dictionary<string, string> LoaderVersions { get; set; } = new();
