@@ -24,6 +24,7 @@ public abstract class CameraMixin {
     private void prefixvisuals$freecam(BlockView area, Entity focusedEntity, boolean thirdPerson, boolean inverseView,
                                        float tickDelta, CallbackInfo ci) {
         if (!Freecam.active) return;
+        Freecam.cameraHooked = true;
         this.setPos(
                 MathHelper.lerp(tickDelta, Freecam.prevX, Freecam.x),
                 MathHelper.lerp(tickDelta, Freecam.prevY, Freecam.y),

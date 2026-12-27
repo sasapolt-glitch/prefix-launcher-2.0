@@ -44,7 +44,7 @@ public static class BuiltinMods
             if (src != null) File.Copy(src, Path.Combine(ModStore.ModsDir, "prefix-visuals.jar"), true);
             else if (s.VisualsEnabled && loader != "vanilla")
                 notes.Add(loader == "fabric" || loader == "quilt"
-                    ? $"Меню визуалов (RShift) есть только для Minecraft 1.21.1, 1.21.4 и 1.21.5, для {mc} подключены только текстуры"
+                    ? $"Меню визуалов (RShift) есть только для Minecraft 1.21–1.21.5, для {mc} подключены только текстуры"
                     : $"Мода Prefix Visuals для {mc} ({loader}) нет — подключены только текстуры");
         }
         catch (Exception ex) { notes.Add("Prefix Visuals: " + ex.Message); }

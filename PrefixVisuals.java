@@ -36,6 +36,7 @@ public class PrefixVisuals implements ClientModInitializer {
             }
             Freecam.tick(client);
             Fullbright.tick(client);
+            NameTags.tick(client);
             Ambient.tick(client);
             Presence.tick(client);
         });

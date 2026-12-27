@@ -3,7 +3,8 @@
   "package": "com.prefix.visuals.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "LivingEntityRendererMixin",
+    "NameTagMixin",
+    "NameTagLegacyMixin",
     "CameraMixin"
   ],
   "injectors": {

@@ -13,7 +13,12 @@ import net.minecraft.util.math.Vec3d;
  * а камера летает по клавишам движения. Сама камера переносится в CameraMixin.
  */
 public final class Freecam {
+    private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger("PrefixVisuals");
+
     public static boolean active;
+    /** Ставится в CameraMixin: если после включения камеры остаётся false, миксин не подключился. */
+    public static boolean cameraHooked;
+    private static int activeTicks;
     public static double x, y, z, prevX, prevY, prevZ;
 
     private static ClientPlayerEntity owner;
@@ -43,6 +48,7 @@ public final class Freecam {
         savedPerspective = mc.options.getPerspective();
         mc.options.setPerspective(Perspective.THIRD_PERSON_BACK);
         active = true;
+        activeTicks = 0;
         Toasts.push("Свободная камера", "WASD, Пробел, Shift. Выключить: V");
     }
 
@@ -78,6 +84,11 @@ public final class Freecam {
             disable(mc);
             Toasts.push("Свободная камера", "Выключена: тебя ударили");
             return;
+        }
+
+        if (++activeTicks == 20 && !cameraHooked) {
+            LOG.warn("[Prefix Visuals] хук камеры не сработал: миксин не подключился");
+            Toasts.push("Свободная камера", "Хук камеры не сработал, см. logs/latest.log");
         }
 
         prevX = x;
