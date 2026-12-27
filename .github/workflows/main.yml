@@ -45,6 +45,7 @@ jobs:
           $res = Join-Path $root 'PrefixVisuals/src/main/resources'
           New-Item -ItemType Directory -Force -Path (Join-Path $src 'mixin') | Out-Null
           New-Item -ItemType Directory -Force -Path (Join-Path $res 'assets/prefixvisuals/lang') | Out-Null
+          # Файлы мода, залитые в корень репозитория по ошибке, раскладываем по папкам
           Get-ChildItem -Path $root -File | ForEach-Object {
             $n = $_.Name
             if ($n -like '*Mixin.java') { $to = Join-Path $src 'mixin' }
@@ -55,6 +56,7 @@ jobs:
             Write-Warning "Moved $n"
             Move-Item -LiteralPath $_.FullName -Destination (Join-Path $to $n) -Force
           }
+          # Старые миксины друзей больше не нужны
           foreach ($old in 'EntityMixin.java','PlayerEntityMixin.java','PlayerListHudMixin.java','LivingEntityRendererMixin.java') {
             $f = Join-Path (Join-Path $src 'mixin') $old
             if (Test-Path $f) { Remove-Item $f -Force }
@@ -98,10 +100,13 @@ jobs:
         shell: pwsh
         run: |
           $root = (Get-Location).Path
-$keep = @('App.xaml','App.xaml.cs','MainWindow.xaml','MainWindow.xaml.cs','LoginWindow.xaml','LoginWindow.xaml.cs')
+          # В корне должны лежать только эти файлы. Остальные .cs и .xaml, залитые в корень по ошибке,
+          # переносим в нужные папки: страницы в Pages, остальное в Services.
+          $keep = @('App.xaml','App.xaml.cs','MainWindow.xaml','MainWindow.xaml.cs','LoginWindow.xaml','LoginWindow.xaml.cs')
           New-Item -ItemType Directory -Force -Path (Join-Path $root 'Pages') | Out-Null
           New-Item -ItemType Directory -Force -Path (Join-Path $root 'Services') | Out-Null
           Get-ChildItem -Path $root -File | Where-Object { ($_.Extension -in '.cs','.xaml') -and ($keep -notcontains $_.Name) } | ForEach-Object {
+            # Файлы сервера друзей (Program.cs и серверный Relay.cs) в сборку лаунчера не входят
             $isServer = ($_.Name -eq 'Program.cs') -or ($_.Extension -eq '.cs' -and (Select-String -Path $_.FullName -Pattern 'WebApplication\.CreateBuilder|class RelayServer' -Quiet))
             if ($isServer) {
               Write-Warning "Server file skipped (belongs in FriendsServer): $($_.Name)"
@@ -112,6 +117,7 @@ $keep = @('App.xaml','App.xaml.cs','MainWindow.xaml','MainWindow.xaml.cs','Login
             Write-Warning "Moved $($_.Name) to $folder"
             Move-Item -LiteralPath $_.FullName -Destination (Join-Path (Join-Path $root $folder) $_.Name) -Force
           }
+          # Вторая копия проекта во вложенной папке
           $dups = Get-ChildItem -Recurse -Filter PrefixLauncher.csproj -File | Where-Object { $_.DirectoryName -ne $root }
           foreach ($d in $dups) {
             Write-Warning "Duplicate project folder skipped: $($d.DirectoryName)"
