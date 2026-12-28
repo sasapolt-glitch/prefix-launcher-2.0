@@ -36,6 +36,9 @@ public partial class UpdateDialog : Window
 
     void Later_Click(object sender, RoutedEventArgs e) => Close();
 
+    void ClipRound(object sender, SizeChangedEventArgs e) =>
+        ((UIElement)sender).Clip = new RectangleGeometry(new Rect(e.NewSize), 21, 21);
+
     async void Ok_Click(object sender, RoutedEventArgs e)
     {
         if (!_installed)

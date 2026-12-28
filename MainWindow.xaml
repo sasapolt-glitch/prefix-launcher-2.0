@@ -21,7 +21,7 @@
   <Grid Margin="16">
     <Border CornerRadius="22" Background="#0A0612" BorderBrush="#2A2040" BorderThickness="1">
       <Border.Effect><DropShadowEffect BlurRadius="24" ShadowDepth="0" Opacity="0.7"/></Border.Effect>
-      <Grid ClipToBounds="True">
+      <Grid ClipToBounds="True" SizeChanged="ClipRound">
         <Canvas IsHitTestVisible="False">
           <Ellipse x:Name="GlowA" Width="520" Height="520" Opacity="0.35" Canvas.Left="-200" Canvas.Top="-220">
             <Ellipse.Fill>

@@ -242,4 +242,10 @@ public partial class MainWindow : Window
     }
 
     void Drag(object sender, MouseButtonEventArgs e) { if (e.ButtonState == MouseButtonState.Pressed) DragMove(); }
+
+    // Свечение не должно вылезать за скруглённые углы окна (ClipToBounds обрезает только прямоугольником)
+    void ClipRound(object sender, SizeChangedEventArgs e)
+    {
+        ((UIElement)sender).Clip = new System.Windows.Media.RectangleGeometry(new Rect(e.NewSize), 21, 21);
+    }
 }

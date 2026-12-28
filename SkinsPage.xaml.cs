@@ -60,7 +60,8 @@ public partial class SkinsPage : UserControl
         if (_px == null || _bmp == null) return;
         var slim = ModelBox.SelectedIndex == 1;
 
-        var brush = new ImageBrush(_bmp);
+        // Absolute: координаты текстуры считаются от всей картинки скина. Иначе WPF растягивает её на каждую часть тела
+        var brush = new ImageBrush(_bmp) { ViewportUnits = BrushMappingMode.Absolute, Viewport = new Rect(0, 0, 1, 1) };
         RenderOptions.SetBitmapScalingMode(brush, BitmapScalingMode.NearestNeighbor);
         var mat = new DiffuseMaterial(brush);
 
@@ -110,7 +111,7 @@ public partial class SkinsPage : UserControl
             await SkinService.ApplyAsync(acc, SkinFile, ModelBox.SelectedIndex == 1);
             Info.Text = acc.Type == "microsoft"
                 ? "Скин загружен на аккаунт Microsoft ✓ В игре появится после перезахода"
-                : "Скин сохранён для офлайн-ника. Чтобы он был виден в игре, нужен мод CustomSkinLoader (найди его во вкладке «Моды»)";
+                : "Скин сохранён. Он появится в игре при следующем запуске: мод для скинов лаунчер поставит сам (нужен Fabric)";
         }
         catch (Exception ex) { Info.Text = ex.Message; }
     }

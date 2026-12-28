@@ -25,7 +25,7 @@
     <Border CornerRadius="22" Background="#0F0A1A" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" RenderTransformOrigin="0.5,0.5">
       <Border.RenderTransform><ScaleTransform x:Name="CardScale" ScaleX="0.94" ScaleY="0.94"/></Border.RenderTransform>
       <Border.Effect><DropShadowEffect BlurRadius="30" ShadowDepth="0" Opacity="0.8"/></Border.Effect>
-      <Grid ClipToBounds="True">
+      <Grid ClipToBounds="True" SizeChanged="ClipRound">
         <Canvas IsHitTestVisible="False">
           <Ellipse Width="320" Height="320" Opacity="0.32" Canvas.Left="-120" Canvas.Top="-170">
             <Ellipse.Fill>

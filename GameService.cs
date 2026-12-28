@@ -39,9 +39,23 @@ public static class GameService
             cfg.Save();
         }
 
+        // Офлайн-аккаунт со своим скином: для скина тоже нужен Fabric
+        var acc = cfg.Selected;
+        var nick = acc != null && acc.Type != "microsoft" ? acc.Name : null;
+        if (loader == "vanilla" && nick != null && File.Exists(SkinMod.SkinPath(cfg.GameDir, nick))
+            && Version.TryParse(mcVersion, out var ver) && ver >= new Version(1, 14))
+        {
+            loader = "fabric";
+            cfg.Loader = "fabric";
+            cfg.Save();
+        }
+
         // моды профиля + встроенные Prefix Visuals + текстуры
         LastNote = await BuiltinMods.PrepareAsync(mcVersion, loader);
         if (LastNote != null) report(LastNote, 0);
+
+        var skinNote = await SkinMod.SyncAsync(Modrinth.Client, cfg.GameDir, ModStore.ModsDir, mcVersion, loader, nick);
+        if (skinNote != null) { LastNote = skinNote; report(skinNote, 0); }
 
         var versionName = mcVersion;
         if (loader == "fabric")
