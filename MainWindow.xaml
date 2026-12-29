@@ -41,7 +41,11 @@
           </Ellipse>
         </Canvas>
 
-        <Grid>
+        <Grid x:Name="Shell">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+          </Grid.ColumnDefinitions>
           <Grid.RowDefinitions>
             <RowDefinition Height="68"/>
             <RowDefinition Height="*"/>
@@ -49,7 +53,7 @@
           </Grid.RowDefinitions>
 
           <!-- Верхняя панель: логотип слева, кнопки и выход справа -->
-          <Grid Background="Transparent" MouseLeftButtonDown="Drag">
+          <Grid x:Name="TopBar" Grid.ColumnSpan="2" Background="Transparent" MouseLeftButtonDown="Drag">
             <TextBlock x:Name="Logo" Text="PREFIX" FontSize="26" FontWeight="Bold" Margin="28,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Left"
                        Foreground="{StaticResource AccentGradient}" Cursor="Hand" MouseLeftButtonDown="Logo_Click"/>
             <StackPanel x:Name="TopNav" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,20,0"/>

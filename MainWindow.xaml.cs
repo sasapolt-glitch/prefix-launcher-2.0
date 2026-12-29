@@ -24,6 +24,8 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         BuildNav();
+        ApplyLayout();
+        Ui.Attach(this);
         LaunchController.Changed += OnLaunchChanged;
         Notifier.Shown += ShowToast;
         FriendsService.Changed += UpdateBadge;
@@ -35,6 +37,56 @@ public partial class MainWindow : Window
         };
         _ = Navigate(new PlayPage());
         Loaded += async (_, _) => { await Task.Delay(2000); await Updater.CheckAndPromptAsync(this); };
+    }
+
+    /// Готовые расположения кнопок: снизу, сверху, боковая панель, компактное.
+    public void ApplyLayout()
+    {
+        var layout = AppSettings.Current.Layout;
+        var rows = Shell.RowDefinitions;
+        var left = layout == "left";
+
+        rows[1].Height = new GridLength(1, GridUnitType.Star);
+        rows[2].Height = new GridLength(112);
+        foreach (FrameworkElement el in new FrameworkElement[] { Host, Toasts })
+        {
+            Grid.SetRow(el, 1); Grid.SetColumn(el, 0); Grid.SetColumnSpan(el, 2);
+        }
+        Grid.SetRow(Dock, 2); Grid.SetColumn(Dock, 0); Grid.SetColumnSpan(Dock, 2);
+        Dock.Orientation = Orientation.Horizontal;
+        Dock.LayoutTransform = Transform.Identity;
+        Dock.Margin = new Thickness(0);
+
+        if (layout == "top")
+        {
+            rows[1].Height = new GridLength(100);
+            rows[2].Height = new GridLength(1, GridUnitType.Star);
+            Grid.SetRow(Dock, 1);
+            Grid.SetRow(Host, 2);
+            Grid.SetRow(Toasts, 2);
+        }
+        else if (left)
+        {
+            rows[2].Height = new GridLength(0);
+            Grid.SetRow(Dock, 1);
+            Grid.SetColumnSpan(Dock, 1);
+            Grid.SetColumn(Host, 1); Grid.SetColumnSpan(Host, 1);
+            Grid.SetColumn(Toasts, 1); Grid.SetColumnSpan(Toasts, 1);
+            Dock.Orientation = Orientation.Vertical;
+            Dock.LayoutTransform = new ScaleTransform(0.82, 0.82);
+            Dock.Margin = new Thickness(10, 0, 0, 0);
+        }
+        else if (layout == "compact")
+        {
+            rows[2].Height = new GridLength(80);
+            Dock.LayoutTransform = new ScaleTransform(0.72, 0.72);
+        }
+
+        foreach (FrameworkElement child in Dock.Children)
+        {
+            if (child == _playBtn) { child.Width = left ? 110 : 230; child.Margin = left ? new Thickness(0, 6, 0, 6) : new Thickness(14, 0, 14, 0); }
+            else child.Margin = left ? new Thickness(6, 3, 6, 3) : new Thickness(6, 0, 6, 0);
+        }
     }
 
     void BuildNav()
@@ -77,7 +129,7 @@ public partial class MainWindow : Window
     {
         if (_notifBtn == null || _notifItem == null) return;
         var n = FriendsService.Badge;
-        _notifBtn.DataContext = _notifItem with { Icon = n > 0 ? $"🔔 {n}" : "🔔" };
+        _notifBtn.DataContext = _notifItem with { Icon = n > 0 ? $"🔔 {n}" : "🔔", Title = Loc.T(_notifItem.Title) };
     }
 
     RadioButton AddNav(Panel target, string style, NavItem it, int index, bool fromTop)
@@ -85,7 +137,7 @@ public partial class MainWindow : Window
         var rb = new RadioButton
         {
             Style = (Style)FindResource(style),
-            DataContext = it,
+            DataContext = it with { Title = Loc.T(it.Title) },
             GroupName = "nav",
             Opacity = 0,
             RenderTransform = new TranslateTransform(0, fromTop ? -20 : 30)
@@ -100,7 +152,7 @@ public partial class MainWindow : Window
     {
         _playBtn = new Button
         {
-            Content = "Играть",
+            Content = Loc.T("Играть"),
             Style = (Style)FindResource("PlayButton"),
             Width = 230,
             Height = 76,

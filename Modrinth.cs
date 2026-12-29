@@ -16,6 +16,8 @@ public class ModHit : INotifyPropertyChanged
 
     bool _installed, _busy;
     [JsonIgnore] public bool IsPack { get; set; }
+    /// mod, resourcepack или shader
+    [JsonIgnore] public string Kind { get; set; } = "mod";
     [JsonIgnore] public string InstalledPath { get; set; } = "";
 
     [JsonIgnore]
@@ -33,9 +35,15 @@ public class ModHit : INotifyPropertyChanged
     }
 
     [JsonIgnore] public bool CanDownload => !_busy && !_installed;
-    [JsonIgnore] public string ButtonText => _busy ? "Загрузка..." : _installed ? (IsPack ? "Установлена ✓" : "Установлен ✓") : "Скачать";
-    [JsonIgnore] public string DownloadsText => Downloads >= 1_000_000 ? $"{Downloads / 1_000_000.0:0.#} млн загрузок"
-        : Downloads >= 1_000 ? $"{Downloads / 1_000.0:0.#} тыс. загрузок" : $"{Downloads} загрузок";
+    [JsonIgnore] public string ButtonText => Loc.T(_busy ? "Загрузка..." : _installed ? (IsPack ? "Установлена ✓" : "Установлен ✓") : "Скачать");
+    [JsonIgnore] public string DownloadsText => AppSettings.Current.Language switch
+    {
+        "en" => $"{Short("M", "K")} downloads",
+        "uk" => $"{Short(" млн", " тис.")} завантажень",
+        _ => $"{Short(" млн", " тыс.")} загрузок"
+    };
+    string Short(string million, string thousand) => Downloads >= 1_000_000 ? $"{Downloads / 1_000_000.0:0.#}{million}"
+        : Downloads >= 1_000 ? $"{Downloads / 1_000.0:0.#}{thousand}" : $"{Downloads}";
 
     public event PropertyChangedEventHandler? PropertyChanged;
     void Raise(string name) => PropertyChanged?.Invoke(this, new(name));
@@ -88,6 +96,27 @@ public static class Modrinth
         var url = $"{Api}/search?query={Uri.EscapeDataString(query ?? "")}&facets={Uri.EscapeDataString(facets)}&limit=30&index={index}";
         var res = await Http.GetFromJsonAsync<SearchResponse>(url);
         return res?.Hits ?? new();
+    }
+
+    /// Поиск ресурспаков и шейдеров.
+    public static async Task<List<ModHit>> SearchContentAsync(string query, string mcVersion, string kind)
+    {
+        var version = string.IsNullOrEmpty(mcVersion) ? "" : $",[\"versions:{mcVersion}\"]";
+        var facets = $"[[\"project_type:{kind}\"]{version}]";
+        var index = string.IsNullOrWhiteSpace(query) ? "downloads" : "relevance";
+        var url = $"{Api}/search?query={Uri.EscapeDataString(query ?? "")}&facets={Uri.EscapeDataString(facets)}&limit=30&index={index}";
+        var res = await Http.GetFromJsonAsync<SearchResponse>(url);
+        return res?.Hits ?? new();
+    }
+
+    /// Скачивает ресурспак или шейдер в нужную папку.
+    public static async Task<string> InstallContentAsync(string projectId, string mcVersion, string kind)
+    {
+        var q = string.IsNullOrEmpty(mcVersion) ? "" : $"?game_versions={Uri.EscapeDataString($"[\"{mcVersion}\"]")}";
+        var versions = await Http.GetFromJsonAsync<List<ModVersion>>($"{Api}/project/{projectId}/version{q}");
+        var v = versions?.FirstOrDefault() ?? throw new Exception($"Нет файла для {mcVersion}");
+        var file = v.Files.FirstOrDefault(f => f.Primary) ?? v.Files.FirstOrDefault() ?? throw new Exception("У проекта нет файлов");
+        return await ContentStore.DownloadAsync(Http, file.Url, ContentStore.Folder(kind), file.Filename);
     }
 
     /// Скачивает мод и его обязательные зависимости. done — проекты, которые уже стоят или уже обработаны.

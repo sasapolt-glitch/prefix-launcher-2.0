@@ -39,6 +39,11 @@ public class AppSettings
     public bool UnlockFps { get; set; } = true;
     /// Проверять обновления лаунчера при запуске.
     public bool AutoUpdate { get; set; } = true;
+    public string Language { get; set; } = "ru";
+    /// Расположение кнопок: bottom, top, left, compact.
+    public string Layout { get; set; } = "bottom";
+    public bool Animations { get; set; } = true;
+    public string CurseForgeKey { get; set; } = "";
     public string ActivePack { get; set; } = "";
     public List<ServerEntry> Servers { get; set; } = new();
     public Dictionary<string, string> LoaderVersions { get; set; } = new();

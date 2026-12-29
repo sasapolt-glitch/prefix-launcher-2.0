@@ -11,18 +11,51 @@ public partial class SettingsPage : UserControl
         InitializeComponent();
         RamSlider.Value = AppSettings.Current.RamMb;
         DirBox.Text = AppSettings.Current.GameDir;
-        VisualsBox.ItemsSource = new[] { "Включён", "Выключен" };
+        var st = AppSettings.Current;
+        LangBox.ItemsSource = Loc.Languages.Select(l => l.Name).ToArray();
+        LangBox.SelectedIndex = Math.Max(0, Array.FindIndex(Loc.Languages, l => l.Code == st.Language));
+        LayoutBox.ItemsSource = new[] { Loc.T("Снизу (классика)"), Loc.T("Сверху"), Loc.T("Слева (боковая панель)"), Loc.T("Компактное") };
+        LayoutBox.SelectedIndex = Math.Max(0, Array.IndexOf(Layouts, st.Layout));
+        AnimBox.ItemsSource = OnOff("Включены", "Выключены");
+        AnimBox.SelectedIndex = st.Animations ? 0 : 1;
+        CfBox.Text = st.CurseForgeKey;
+        ShowTab("game");
+        VisualsBox.ItemsSource = OnOff("Включён", "Выключен");
         VisualsBox.SelectedIndex = AppSettings.Current.VisualsEnabled ? 0 : 1;
-        OptBox.ItemsSource = new[] { "Включена", "Выключена" };
+        OptBox.ItemsSource = OnOff("Включена", "Выключена");
         OptBox.SelectedIndex = AppSettings.Current.OptimizeGame ? 0 : 1;
-        FpsBox.ItemsSource = new[] { "Снять лимит (рекомендуется)", "Не трогать" };
+        FpsBox.ItemsSource = OnOff("Снять лимит (рекомендуется)", "Не трогать");
         FpsBox.SelectedIndex = AppSettings.Current.UnlockFps ? 0 : 1;
         VersionLabel.Text = $"Версия лаунчера: {Updater.Current}";
-        UpdBox.ItemsSource = new[] { "Проверять при запуске", "Не проверять" };
+        UpdBox.ItemsSource = OnOff("Проверять при запуске", "Не проверять");
         UpdBox.SelectedIndex = AppSettings.Current.AutoUpdate ? 0 : 1;
         RamSlider.Maximum = Math.Min(16384, Math.Max(2048, (int)(Optimizer.TotalRamMb() * 0.7) / 512 * 512));
         RamSlider.Value = Math.Min(AppSettings.Current.RamMb, RamSlider.Maximum);
         Ram_Changed(null!, null!);
+    }
+
+    static readonly string[] Layouts = { "bottom", "top", "left", "compact" };
+    static string[] OnOff(string a, string b) => new[] { Loc.T(a), Loc.T(b) };
+
+    void Tab_Click(object sender, RoutedEventArgs e) => ShowTab((string)((Button)sender).Tag);
+
+    void ShowTab(string tab)
+    {
+        foreach (var (button, panel, name) in new[] { (TabGame, PanelGame, "game"), (TabLook, PanelLook, "look"), (TabMods, PanelMods, "mods"), (TabUpd, PanelUpd, "upd") })
+        {
+            var on = name == tab;
+            button.Style = (Style)FindResource(on ? "PrimaryButton" : "GhostButton");
+            panel.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
+            if (on) Ui.FadeIn(panel);
+        }
+    }
+
+    void Restart_Click(object sender, RoutedEventArgs e)
+    {
+        var exe = Environment.ProcessPath;
+        if (exe == null) return;
+        System.Diagnostics.Process.Start(exe);
+        Application.Current.Shutdown();
     }
 
     void Ram_Changed(object sender, RoutedPropertyChangedEventArgs<double> e)
@@ -87,7 +120,15 @@ public partial class SettingsPage : UserControl
         s.OptimizeGame = OptBox.SelectedIndex == 0;
         s.UnlockFps = FpsBox.SelectedIndex == 0;
         s.AutoUpdate = UpdBox.SelectedIndex == 0;
+        var lang = Loc.Languages[Math.Max(0, LangBox.SelectedIndex)].Code;
+        var langChanged = lang != s.Language;
+        s.Language = lang;
+        s.Layout = Layouts[Math.Max(0, LayoutBox.SelectedIndex)];
+        s.Animations = AnimBox.SelectedIndex == 0;
+        s.CurseForgeKey = CfBox.Text.Trim();
         s.Save();
-        Info.Text = "Сохранено ✓";
+        (Window.GetWindow(this) as MainWindow)?.ApplyLayout();
+        RestartBtn.Visibility = langChanged ? Visibility.Visible : Visibility.Collapsed;
+        Info.Text = Loc.T(langChanged ? "Язык изменится после перезапуска" : "Сохранено ✓");
     }
 }

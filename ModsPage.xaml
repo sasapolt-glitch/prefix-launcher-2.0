@@ -11,9 +11,12 @@
 
     <Grid Margin="0,0,0,12">
       <StackPanel Orientation="Horizontal">
-        <TextBlock Text="Моды" Style="{StaticResource H1}" Margin="0" VerticalAlignment="Center"/>
-        <Button x:Name="TabMods" Content="Моды" Width="90" Margin="22,0,8,0" Click="TabMods_Click"/>
-        <Button x:Name="TabPacks" Content="Сборки" Width="90" Click="TabPacks_Click"/>
+        <Button x:Name="TabMods" Content="Моды" Tag="mod" Height="36" Padding="16,0" Margin="0,0,8,0" Click="Kind_Click"/>
+        <Button x:Name="TabRes" Content="Ресурспаки" Tag="resourcepack" Height="36" Padding="16,0" Margin="0,0,8,0" Click="Kind_Click"/>
+        <Button x:Name="TabShaders" Content="Шейдеры" Tag="shader" Height="36" Padding="16,0" Margin="0,0,8,0" Click="Kind_Click"/>
+        <Button x:Name="TabPacks" Content="Сборки" Tag="modpack" Height="36" Padding="16,0" Click="Kind_Click"/>
+        <Button x:Name="SrcModrinth" Content="Modrinth" Tag="mr" Height="30" Padding="12,0" FontSize="12" Margin="24,0,6,0" Click="Source_Click"/>
+        <Button x:Name="SrcCurse" Content="CurseForge" Tag="cf" Height="30" Padding="12,0" FontSize="12" Click="Source_Click"/>
       </StackPanel>
       <TextBlock x:Name="Profile" Style="{StaticResource Muted}" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="13"/>
     </Grid>
